@@ -39,26 +39,10 @@ type AppAction =
   | { type: 'UPDATE_USER'; user: User };
 
 const initialState: AppState = {
-  isAuthenticated: true, // Demo mode enabled
-  authToken: 'demo-token-123',
-  currentUser: {
-    id: 'demo-user-123',
-    email: 'demo@talent.ng',
-    firstName: 'Demo',
-    lastName: 'User',
-    role: 'USER',
-    isEmailVerified: true,
-    isPhoneVerified: false,
-  },
-  selectedAction: {
-    id: 'orgs-create',
-    name: 'Create Organization',
-    category: 'Organizations',
-    method: 'POST',
-    endpoint: '/api/v1/organizations',
-    description: 'Create a new organization',
-    requiresAuth: true,
-  },
+  isAuthenticated: false, // Demo mode disabled
+  authToken: null,
+  currentUser: null,
+  selectedAction: null,
   isLoading: false,
   lastResponse: null,
 };
