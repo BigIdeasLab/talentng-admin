@@ -96,6 +96,32 @@ export function LoginForm() {
           <div className="mt-6 text-center text-sm text-gray-600">
             <p>This is a testing client for the Talent.ng API</p>
             <p className="mt-1">Use your Talent.ng credentials to authenticate</p>
+            <div className="mt-4 pt-4 border-t border-gray-200">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  // Demo mode - bypass authentication
+                  const demoUser = {
+                    id: 'demo-user-123',
+                    email: 'demo@talent.ng',
+                    firstName: 'Demo',
+                    lastName: 'User',
+                    role: 'USER',
+                    isEmailVerified: true,
+                    isPhoneVerified: false,
+                  };
+                  // Simulate login success
+                  localStorage.setItem('talent_auth_token', 'demo-token-123');
+                  localStorage.setItem('talent_current_user', JSON.stringify(demoUser));
+                  window.location.reload();
+                }}
+                className="text-xs"
+              >
+                🚀 Try Demo Mode
+              </Button>
+              <p className="text-xs text-gray-400 mt-2">No authentication required</p>
+            </div>
           </div>
         </CardContent>
       </Card>
