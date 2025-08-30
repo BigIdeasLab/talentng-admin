@@ -6,25 +6,27 @@ import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
 import { Badge } from './ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
-import { 
-  User, 
-  LogOut, 
-  ChevronDown, 
-  ChevronRight, 
-  Shield, 
-  Users, 
-  Building2, 
-  Briefcase, 
-  FileText, 
-  GraduationCap, 
-  Heart, 
-  MessageSquare, 
-  CreditCard, 
-  Bell, 
+import {
+  User,
+  LogOut,
+  ChevronDown,
+  ChevronRight,
+  Shield,
+  Users,
+  Building2,
+  Briefcase,
+  FileText,
+  GraduationCap,
+  Heart,
+  MessageSquare,
+  CreditCard,
+  Bell,
   Wrench,
   UserPlus,
-  Mail
+  Mail,
+  Settings
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const categoryIcons: Record<string, any> = {
   'Authentication': Shield,
