@@ -50,7 +50,15 @@ const initialState: AppState = {
     isEmailVerified: true,
     isPhoneVerified: false,
   },
-  selectedAction: null,
+  selectedAction: {
+    id: 'orgs-create',
+    name: 'Create Organization',
+    category: 'Organizations',
+    method: 'POST',
+    endpoint: '/api/v1/organizations',
+    description: 'Create a new organization',
+    requiresAuth: true,
+  },
   isLoading: false,
   lastResponse: null,
 };
