@@ -100,8 +100,7 @@ const AppContext = createContext<{
   executeAction: (actionData: any) => Promise<void>;
 } | null>(null);
 
-const API_BASE_URL = 'https://api.talent.ng'; // Update this to the actual API base URL
-// For testing purposes, you can change this to a different URL or use a mock server
+const API_BASE_URL = 'https://talentng-backend.up.railway.app'; // Real Talent.ng API backend
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(appReducer, initialState);
