@@ -1,9 +1,26 @@
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AppProvider, useApp } from './contexts/AppContext';
 import { LoginForm } from './components/LoginForm';
-import { Sidebar } from './components/Sidebar';
-import { MainContent } from './components/MainContent';
+import { ApiTesterLayout } from './components/ApiTesterLayout';
+import { AdminLayout } from './components/admin/AdminLayout';
+import { AdminDashboard } from './components/admin/AdminDashboard';
 import { Toaster } from './components/ui/toaster';
+
+// Import admin pages (will be created)
+import { AdminUsers } from './pages/admin/AdminUsers';
+import { AdminOrganizations } from './pages/admin/AdminOrganizations';
+import { AdminOpportunities } from './pages/admin/AdminOpportunities';
+import { AdminApplications } from './pages/admin/AdminApplications';
+import { AdminLearningResources } from './pages/admin/AdminLearningResources';
+import { AdminMentorship } from './pages/admin/AdminMentorship';
+import { AdminNotifications } from './pages/admin/AdminNotifications';
+import { AdminPayments } from './pages/admin/AdminPayments';
+import { AdminMedia } from './pages/admin/AdminMedia';
+import { AdminAuditLogs } from './pages/admin/AdminAuditLogs';
+import { AdminReports } from './pages/admin/AdminReports';
+import { AdminBadges } from './pages/admin/AdminBadges';
+import { AdminSavedSearches } from './pages/admin/AdminSavedSearches';
+import { AdminVerification } from './pages/admin/AdminVerification';
 
 function AppContent() {
   const { state } = useApp();
@@ -13,10 +30,32 @@ function AppContent() {
   }
 
   return (
-    <div className="h-screen bg-gray-50 flex">
-      <Sidebar />
-      <MainContent />
-    </div>
+    <Routes>
+      {/* API Tester Route */}
+      <Route path="/" element={<ApiTesterLayout />} />
+
+      {/* Admin Routes */}
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<AdminDashboard />} />
+        <Route path="users" element={<AdminUsers />} />
+        <Route path="organizations" element={<AdminOrganizations />} />
+        <Route path="opportunities" element={<AdminOpportunities />} />
+        <Route path="applications" element={<AdminApplications />} />
+        <Route path="learning-resources" element={<AdminLearningResources />} />
+        <Route path="mentorship" element={<AdminMentorship />} />
+        <Route path="notifications" element={<AdminNotifications />} />
+        <Route path="payments" element={<AdminPayments />} />
+        <Route path="media" element={<AdminMedia />} />
+        <Route path="audit-logs" element={<AdminAuditLogs />} />
+        <Route path="reports" element={<AdminReports />} />
+        <Route path="badges" element={<AdminBadges />} />
+        <Route path="saved-searches" element={<AdminSavedSearches />} />
+        <Route path="verification" element={<AdminVerification />} />
+      </Route>
+
+      {/* Redirect unknown routes to home */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
 
