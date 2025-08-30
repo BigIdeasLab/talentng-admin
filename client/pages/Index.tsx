@@ -1,11 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect } from "react";
 
 export default function Index() {
   // This component will never be shown since App.tsx handles the routing
   // but we keep it for compatibility with the routing setup
   useEffect(() => {
     // Redirect to the main app if needed
-    window.location.href = '/';
+    window.location.href = "/";
   }, []);
 
   return (

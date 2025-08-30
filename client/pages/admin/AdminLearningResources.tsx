@@ -1,11 +1,17 @@
-import { AdminPageLayout } from '../../components/admin/AdminPageLayout';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { AdminPageLayout } from "../../components/admin/AdminPageLayout";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../../components/ui/card";
 
 const learningStats = [
-  { label: 'Total Resources', value: '2,341', color: 'blue' as const },
-  { label: 'Published', value: '1,987', color: 'green' as const },
-  { label: 'Pending Approval', value: '234', color: 'yellow' as const },
-  { label: 'Draft', value: '120', color: 'gray' as const }
+  { label: "Total Resources", value: "2,341", color: "blue" as const },
+  { label: "Published", value: "1,987", color: "green" as const },
+  { label: "Pending Approval", value: "234", color: "yellow" as const },
+  { label: "Draft", value: "120", color: "gray" as const },
 ];
 
 export function AdminLearningResources() {
@@ -25,7 +31,9 @@ export function AdminLearningResources() {
         </CardHeader>
         <CardContent>
           <div className="space-y-2 text-sm">
-            <p>• View all learning resources with search, filter, and pagination</p>
+            <p>
+              • View all learning resources with search, filter, and pagination
+            </p>
             <p>• Create, Edit, Delete learning resources</p>
             <p>• Approve/Reject pending learning resources</p>
             <p>• Filter by category, difficulty level, author</p>

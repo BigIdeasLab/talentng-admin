@@ -1,11 +1,17 @@
-import { AdminPageLayout } from '../../components/admin/AdminPageLayout';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { AdminPageLayout } from "../../components/admin/AdminPageLayout";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../../components/ui/card";
 
 const opportunityStats = [
-  { label: 'Total Opportunities', value: '1,234', color: 'blue' as const },
-  { label: 'Active', value: '987', color: 'green' as const },
-  { label: 'Draft', value: '156', color: 'yellow' as const },
-  { label: 'Closed', value: '91', color: 'red' as const }
+  { label: "Total Opportunities", value: "1,234", color: "blue" as const },
+  { label: "Active", value: "987", color: "green" as const },
+  { label: "Draft", value: "156", color: "yellow" as const },
+  { label: "Closed", value: "91", color: "red" as const },
 ];
 
 export function AdminOpportunities() {
@@ -20,7 +26,8 @@ export function AdminOpportunities() {
         <CardHeader>
           <CardTitle>Opportunity Management</CardTitle>
           <CardDescription>
-            This page will contain comprehensive opportunity management features including:
+            This page will contain comprehensive opportunity management features
+            including:
           </CardDescription>
         </CardHeader>
         <CardContent>

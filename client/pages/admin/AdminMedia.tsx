@@ -1,11 +1,17 @@
-import { AdminPageLayout } from '../../components/admin/AdminPageLayout';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { AdminPageLayout } from "../../components/admin/AdminPageLayout";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../../components/ui/card";
 
 const mediaStats = [
-  { label: 'Total Assets', value: '23,456', color: 'blue' as const },
-  { label: 'Images', value: '18,234', color: 'green' as const },
-  { label: 'Videos', value: '3,456', color: 'purple' as const },
-  { label: 'Documents', value: '1,766', color: 'yellow' as const }
+  { label: "Total Assets", value: "23,456", color: "blue" as const },
+  { label: "Images", value: "18,234", color: "green" as const },
+  { label: "Videos", value: "3,456", color: "purple" as const },
+  { label: "Documents", value: "1,766", color: "yellow" as const },
 ];
 
 export function AdminMedia() {

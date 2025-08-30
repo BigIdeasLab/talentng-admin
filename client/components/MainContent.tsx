@@ -1,23 +1,29 @@
-import { useState } from 'react';
-import { useApp } from '../contexts/AppContext';
-import { Button } from './ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Badge } from './ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import { ScrollArea } from './ui/scroll-area';
-import { Alert, AlertDescription } from './ui/alert';
-import { Separator } from './ui/separator';
-import { 
-  Play, 
-  Code, 
-  CheckCircle, 
-  XCircle, 
-  Clock, 
+import { useState } from "react";
+import { useApp } from "../contexts/AppContext";
+import { Button } from "./ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "./ui/card";
+import { Badge } from "./ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
+import { ScrollArea } from "./ui/scroll-area";
+import { Alert, AlertDescription } from "./ui/alert";
+import { Separator } from "./ui/separator";
+import {
+  Play,
+  Code,
+  CheckCircle,
+  XCircle,
+  Clock,
   Zap,
   FileText,
-  AlertCircle
-} from 'lucide-react';
-import { ActionForm } from './ActionForm';
+  AlertCircle,
+} from "lucide-react";
+import { ActionForm } from "./ActionForm";
 
 export function MainContent() {
   const { state, executeAction } = useApp();
@@ -29,29 +35,30 @@ export function MainContent() {
 
   const handleExecute = async () => {
     if (!state.selectedAction) return;
-    
+
     try {
       await executeAction(formData);
     } catch (error) {
-      console.error('Execution error:', error);
+      console.error("Execution error:", error);
     }
   };
 
   const getStatusColor = (status: number) => {
-    if (status >= 200 && status < 300) return 'text-green-600';
-    if (status >= 400 && status < 500) return 'text-red-600';
-    if (status >= 500) return 'text-red-800';
-    return 'text-gray-600';
+    if (status >= 200 && status < 300) return "text-green-600";
+    if (status >= 400 && status < 500) return "text-red-600";
+    if (status >= 500) return "text-red-800";
+    return "text-gray-600";
   };
 
   const getStatusIcon = (status: number) => {
-    if (status >= 200 && status < 300) return <CheckCircle className="w-4 h-4 text-green-600" />;
+    if (status >= 200 && status < 300)
+      return <CheckCircle className="w-4 h-4 text-green-600" />;
     if (status >= 400) return <XCircle className="w-4 h-4 text-red-600" />;
     return <Clock className="w-4 h-4 text-gray-600" />;
   };
 
   const formatJSON = (obj: any) => {
-    if (typeof obj === 'string') {
+    if (typeof obj === "string") {
       try {
         return JSON.stringify(JSON.parse(obj), null, 2);
       } catch {
@@ -72,9 +79,9 @@ export function MainContent() {
             Welcome to Talent.ng API Tester
           </h3>
           <p className="text-gray-600 mb-4">
-            Select an action from the sidebar to start testing the API endpoints.
-            This intelligent client will help you build requests with proper authentication
-            and context-aware form fields.
+            Select an action from the sidebar to start testing the API
+            endpoints. This intelligent client will help you build requests with
+            proper authentication and context-aware form fields.
           </p>
           <div className="flex items-center justify-center space-x-4 text-sm text-gray-500">
             <div className="flex items-center space-x-1">
@@ -101,12 +108,17 @@ export function MainContent() {
       <div className="bg-white border-b border-gray-200 px-6 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <Badge className={`font-mono text-xs ${
-              state.selectedAction.method === 'GET' ? 'bg-green-100 text-green-800' :
-              state.selectedAction.method === 'POST' ? 'bg-blue-100 text-blue-800' :
-              state.selectedAction.method === 'PATCH' ? 'bg-yellow-100 text-yellow-800' :
-              'bg-red-100 text-red-800'
-            }`}>
+            <Badge
+              className={`font-mono text-xs ${
+                state.selectedAction.method === "GET"
+                  ? "bg-green-100 text-green-800"
+                  : state.selectedAction.method === "POST"
+                    ? "bg-blue-100 text-blue-800"
+                    : state.selectedAction.method === "PATCH"
+                      ? "bg-yellow-100 text-yellow-800"
+                      : "bg-red-100 text-red-800"
+              }`}
+            >
               {state.selectedAction.method}
             </Badge>
             <div>
@@ -118,7 +130,7 @@ export function MainContent() {
               </p>
             </div>
           </div>
-          
+
           <div className="flex items-center space-x-2">
             {state.selectedAction.requiresAuth && (
               <Badge variant="outline" className="text-xs">
@@ -133,7 +145,7 @@ export function MainContent() {
             )}
           </div>
         </div>
-        
+
         <div className="mt-3 px-3 py-2 bg-gray-50 rounded-md">
           <code className="text-sm text-gray-700 font-mono">
             {state.selectedAction.endpoint}
@@ -157,14 +169,14 @@ export function MainContent() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <ActionForm 
-                  action={state.selectedAction} 
+                <ActionForm
+                  action={state.selectedAction}
                   onChange={handleFormChange}
                 />
-                
+
                 <Separator className="my-6" />
-                
-                <Button 
+
+                <Button
                   onClick={handleExecute}
                   disabled={state.isLoading}
                   className="w-full"
@@ -200,8 +212,11 @@ export function MainContent() {
                   {state.lastResponse && !state.lastResponse.error && (
                     <div className="flex items-center space-x-2">
                       {getStatusIcon(state.lastResponse.status)}
-                      <span className={`text-sm font-mono ${getStatusColor(state.lastResponse.status)}`}>
-                        {state.lastResponse.status} {state.lastResponse.statusText}
+                      <span
+                        className={`text-sm font-mono ${getStatusColor(state.lastResponse.status)}`}
+                      >
+                        {state.lastResponse.status}{" "}
+                        {state.lastResponse.statusText}
                       </span>
                     </div>
                   )}
@@ -218,7 +233,7 @@ export function MainContent() {
                       <TabsTrigger value="headers">Headers</TabsTrigger>
                       <TabsTrigger value="raw">Raw Response</TabsTrigger>
                     </TabsList>
-                    
+
                     <TabsContent value="body" className="h-full mt-4">
                       <ScrollArea className="h-96 w-full border rounded-md p-4">
                         {state.lastResponse.error ? (
@@ -235,18 +250,17 @@ export function MainContent() {
                         )}
                       </ScrollArea>
                     </TabsContent>
-                    
+
                     <TabsContent value="headers" className="h-full mt-4">
                       <ScrollArea className="h-96 w-full border rounded-md p-4">
                         <pre className="text-sm text-gray-800">
-                          {state.lastResponse.headers ? 
-                            formatJSON(state.lastResponse.headers) : 
-                            'No headers available'
-                          }
+                          {state.lastResponse.headers
+                            ? formatJSON(state.lastResponse.headers)
+                            : "No headers available"}
                         </pre>
                       </ScrollArea>
                     </TabsContent>
-                    
+
                     <TabsContent value="raw" className="h-full mt-4">
                       <ScrollArea className="h-96 w-full border rounded-md p-4">
                         <pre className="text-sm text-gray-800">
@@ -260,7 +274,9 @@ export function MainContent() {
                     <div className="text-center">
                       <Code className="w-12 h-12 mx-auto mb-4 text-gray-400" />
                       <p>No response yet</p>
-                      <p className="text-sm">Execute a request to see the response</p>
+                      <p className="text-sm">
+                        Execute a request to see the response
+                      </p>
                     </div>
                   </div>
                 )}

@@ -1,11 +1,17 @@
-import { AdminPageLayout } from '../../components/admin/AdminPageLayout';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { AdminPageLayout } from "../../components/admin/AdminPageLayout";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../../components/ui/card";
 
 const applicationStats = [
-  { label: 'Total Applications', value: '8,921', color: 'blue' as const },
-  { label: 'Applied', value: '5,234', color: 'yellow' as const },
-  { label: 'Shortlisted', value: '2,187', color: 'green' as const },
-  { label: 'Hired', value: '1,500', color: 'purple' as const }
+  { label: "Total Applications", value: "8,921", color: "blue" as const },
+  { label: "Applied", value: "5,234", color: "yellow" as const },
+  { label: "Shortlisted", value: "2,187", color: "green" as const },
+  { label: "Hired", value: "1,500", color: "purple" as const },
 ];
 
 export function AdminApplications() {
@@ -27,7 +33,10 @@ export function AdminApplications() {
           <div className="space-y-2 text-sm">
             <p>• View all applications with search, filter, and pagination</p>
             <p>• View detailed application submissions</p>
-            <p>• Update application status (Applied, Shortlisted, Rejected, Hired)</p>
+            <p>
+              • Update application status (Applied, Shortlisted, Rejected,
+              Hired)
+            </p>
             <p>• Filter by opportunity, applicant, status, date range</p>
             <p>• Bulk status updates</p>
             <p>• Application analytics and metrics</p>

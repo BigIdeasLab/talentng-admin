@@ -1,11 +1,17 @@
-import { AdminPageLayout } from '../../components/admin/AdminPageLayout';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { AdminPageLayout } from "../../components/admin/AdminPageLayout";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../../components/ui/card";
 
 const verificationStats = [
-  { label: 'Total Requests', value: '456', color: 'blue' as const },
-  { label: 'Pending Review', value: '89', color: 'yellow' as const },
-  { label: 'Approved', value: '312', color: 'green' as const },
-  { label: 'Rejected', value: '55', color: 'red' as const }
+  { label: "Total Requests", value: "456", color: "blue" as const },
+  { label: "Pending Review", value: "89", color: "yellow" as const },
+  { label: "Approved", value: "312", color: "green" as const },
+  { label: "Rejected", value: "55", color: "red" as const },
 ];
 
 export function AdminVerification() {
@@ -25,7 +31,10 @@ export function AdminVerification() {
         </CardHeader>
         <CardContent>
           <div className="space-y-2 text-sm">
-            <p>• View all verification requests (KYC, Organization) with search and filter</p>
+            <p>
+              • View all verification requests (KYC, Organization) with search
+              and filter
+            </p>
             <p>• Approve or Reject verification requests</p>
             <p>• Add review notes and feedback</p>
             <p>• Document verification workflows</p>

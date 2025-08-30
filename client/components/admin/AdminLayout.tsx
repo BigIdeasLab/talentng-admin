@@ -1,5 +1,5 @@
-import { Outlet } from 'react-router-dom';
-import { AdminNavigation } from './AdminNavigation';
+import { Outlet } from "react-router-dom";
+import { AdminNavigation } from "./AdminNavigation";
 
 export function AdminLayout() {
   return (

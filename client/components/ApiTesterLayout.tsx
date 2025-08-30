@@ -1,5 +1,5 @@
-import { Sidebar } from './Sidebar';
-import { MainContent } from './MainContent';
+import { Sidebar } from "./Sidebar";
+import { MainContent } from "./MainContent";
 
 export function ApiTesterLayout() {
   return (

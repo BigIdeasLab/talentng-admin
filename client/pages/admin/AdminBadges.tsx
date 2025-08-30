@@ -1,11 +1,17 @@
-import { AdminPageLayout } from '../../components/admin/AdminPageLayout';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { AdminPageLayout } from "../../components/admin/AdminPageLayout";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../../components/ui/card";
 
 const badgeStats = [
-  { label: 'Total Badges', value: '156', color: 'blue' as const },
-  { label: 'Awarded This Month', value: '892', color: 'green' as const },
-  { label: 'Active Badges', value: '134', color: 'purple' as const },
-  { label: 'Draft Badges', value: '22', color: 'yellow' as const }
+  { label: "Total Badges", value: "156", color: "blue" as const },
+  { label: "Awarded This Month", value: "892", color: "green" as const },
+  { label: "Active Badges", value: "134", color: "purple" as const },
+  { label: "Draft Badges", value: "22", color: "yellow" as const },
 ];
 
 export function AdminBadges() {
@@ -15,7 +21,9 @@ export function AdminBadges() {
       description="Manage user badges, achievements, and recognition system"
       searchPlaceholder="Search badges by name or description..."
       stats={badgeStats}
-      onCreate={() => {/* Open create badge dialog */}}
+      onCreate={() => {
+        /* Open create badge dialog */
+      }}
       createLabel="Create Badge"
     >
       <Card>

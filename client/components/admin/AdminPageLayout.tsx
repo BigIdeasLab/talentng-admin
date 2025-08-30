@@ -1,16 +1,22 @@
-import { ReactNode } from 'react';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Badge } from '../ui/badge';
-import { 
-  Search, 
-  Filter, 
-  Download, 
-  Plus, 
+import { ReactNode } from "react";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../ui/card";
+import { Badge } from "../ui/badge";
+import {
+  Search,
+  Filter,
+  Download,
+  Plus,
   RefreshCw,
-  MoreHorizontal
-} from 'lucide-react';
+  MoreHorizontal,
+} from "lucide-react";
 
 interface AdminPageLayoutProps {
   title: string;
@@ -25,7 +31,7 @@ interface AdminPageLayoutProps {
   stats?: Array<{
     label: string;
     value: string | number;
-    color?: 'blue' | 'green' | 'yellow' | 'red' | 'purple' | 'gray';
+    color?: "blue" | "green" | "yellow" | "red" | "purple" | "gray";
   }>;
 }
 
@@ -39,7 +45,7 @@ export function AdminPageLayout({
   onExport,
   onCreate,
   createLabel = "Create New",
-  stats = []
+  stats = [],
 }: AdminPageLayoutProps) {
   return (
     <div className="p-6 space-y-6">
@@ -71,7 +77,9 @@ export function AdminPageLayout({
           {stats.map((stat, index) => (
             <Card key={index}>
               <CardContent className="p-4">
-                <div className="text-2xl font-bold text-gray-900">{stat.value}</div>
+                <div className="text-2xl font-bold text-gray-900">
+                  {stat.value}
+                </div>
                 <div className="text-sm text-gray-600">{stat.label}</div>
               </CardContent>
             </Card>
@@ -105,9 +113,7 @@ export function AdminPageLayout({
       </Card>
 
       {/* Main Content */}
-      <div className="space-y-6">
-        {children}
-      </div>
+      <div className="space-y-6">{children}</div>
     </div>
   );
 }

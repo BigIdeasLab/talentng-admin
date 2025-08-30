@@ -1,26 +1,26 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AppProvider, useApp } from './contexts/AppContext';
-import { LoginForm } from './components/LoginForm';
-import { ApiTesterLayout } from './components/ApiTesterLayout';
-import { AdminLayout } from './components/admin/AdminLayout';
-import { AdminDashboard } from './components/admin/AdminDashboard';
-import { Toaster } from './components/ui/toaster';
+import { AppProvider, useApp } from "./contexts/AppContext";
+import { LoginForm } from "./components/LoginForm";
+import { ApiTesterLayout } from "./components/ApiTesterLayout";
+import { AdminLayout } from "./components/admin/AdminLayout";
+import { AdminDashboard } from "./components/admin/AdminDashboard";
+import { Toaster } from "./components/ui/toaster";
 
 // Import admin pages (will be created)
-import { AdminUsers } from './pages/admin/AdminUsers';
-import { AdminOrganizations } from './pages/admin/AdminOrganizations';
-import { AdminOpportunities } from './pages/admin/AdminOpportunities';
-import { AdminApplications } from './pages/admin/AdminApplications';
-import { AdminLearningResources } from './pages/admin/AdminLearningResources';
-import { AdminMentorship } from './pages/admin/AdminMentorship';
-import { AdminNotifications } from './pages/admin/AdminNotifications';
-import { AdminPayments } from './pages/admin/AdminPayments';
-import { AdminMedia } from './pages/admin/AdminMedia';
-import { AdminAuditLogs } from './pages/admin/AdminAuditLogs';
-import { AdminReports } from './pages/admin/AdminReports';
-import { AdminBadges } from './pages/admin/AdminBadges';
-import { AdminSavedSearches } from './pages/admin/AdminSavedSearches';
-import { AdminVerification } from './pages/admin/AdminVerification';
+import { AdminUsers } from "./pages/admin/AdminUsers";
+import { AdminOrganizations } from "./pages/admin/AdminOrganizations";
+import { AdminOpportunities } from "./pages/admin/AdminOpportunities";
+import { AdminApplications } from "./pages/admin/AdminApplications";
+import { AdminLearningResources } from "./pages/admin/AdminLearningResources";
+import { AdminMentorship } from "./pages/admin/AdminMentorship";
+import { AdminNotifications } from "./pages/admin/AdminNotifications";
+import { AdminPayments } from "./pages/admin/AdminPayments";
+import { AdminMedia } from "./pages/admin/AdminMedia";
+import { AdminAuditLogs } from "./pages/admin/AdminAuditLogs";
+import { AdminReports } from "./pages/admin/AdminReports";
+import { AdminBadges } from "./pages/admin/AdminBadges";
+import { AdminSavedSearches } from "./pages/admin/AdminSavedSearches";
+import { AdminVerification } from "./pages/admin/AdminVerification";
 
 function AppContent() {
   const { state } = useApp();
