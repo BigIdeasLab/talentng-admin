@@ -101,18 +101,18 @@ export function LoginForm() {
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  // Demo mode - bypass authentication
+                  // Demo mode - bypass authentication with ADMIN user
                   const demoUser = {
-                    id: 'demo-user-123',
-                    email: 'demo@talent.ng',
+                    id: 'demo-admin-123',
+                    email: 'admin@talent.ng',
                     firstName: 'Demo',
-                    lastName: 'User',
-                    role: 'USER',
+                    lastName: 'Admin',
+                    role: 'ADMIN',
                     isEmailVerified: true,
-                    isPhoneVerified: false,
+                    isPhoneVerified: true,
                   };
                   // Simulate login success
-                  localStorage.setItem('talent_auth_token', 'demo-token-123');
+                  localStorage.setItem('talent_auth_token', 'demo-admin-token-123');
                   localStorage.setItem('talent_current_user', JSON.stringify(demoUser));
                   window.location.reload();
                 }}
