@@ -111,15 +111,29 @@ export function Sidebar() {
           </div>
         </div>
         
-        <Button 
-          variant="outline" 
-          size="sm" 
-          onClick={logout}
-          className="w-full"
-        >
-          <LogOut className="w-4 h-4 mr-2" />
-          Sign Out
-        </Button>
+        <div className="space-y-2">
+          {state.currentUser?.role === 'ADMIN' && (
+            <Link to="/admin">
+              <Button
+                variant="default"
+                size="sm"
+                className="w-full"
+              >
+                <Settings className="w-4 h-4 mr-2" />
+                Admin Panel
+              </Button>
+            </Link>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={logout}
+            className="w-full"
+          >
+            <LogOut className="w-4 h-4 mr-2" />
+            Sign Out
+          </Button>
+        </div>
       </div>
 
       {/* Actions Section */}
