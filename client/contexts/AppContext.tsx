@@ -39,9 +39,17 @@ type AppAction =
   | { type: 'UPDATE_USER'; user: User };
 
 const initialState: AppState = {
-  isAuthenticated: false,
-  authToken: null,
-  currentUser: null,
+  isAuthenticated: true, // Demo mode enabled
+  authToken: 'demo-token-123',
+  currentUser: {
+    id: 'demo-user-123',
+    email: 'demo@talent.ng',
+    firstName: 'Demo',
+    lastName: 'User',
+    role: 'USER',
+    isEmailVerified: true,
+    isPhoneVerified: false,
+  },
   selectedAction: null,
   isLoading: false,
   lastResponse: null,
