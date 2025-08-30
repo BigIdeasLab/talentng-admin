@@ -1,30 +1,32 @@
-import "./global.css";
+import { BrowserRouter } from "react-router-dom";
+import { AppProvider, useApp } from './contexts/AppContext';
+import { LoginForm } from './components/LoginForm';
+import { Sidebar } from './components/Sidebar';
+import { MainContent } from './components/MainContent';
+import { Toaster } from './components/ui/toaster';
 
-import { Toaster } from "@/components/ui/toaster";
-import { createRoot } from "react-dom/client";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
+function AppContent() {
+  const { state } = useApp();
 
-const queryClient = new QueryClient();
+  if (!state.isAuthenticated) {
+    return <LoginForm />;
+  }
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+  return (
+    <div className="h-screen bg-gray-50 flex">
+      <Sidebar />
+      <MainContent />
+    </div>
+  );
+}
 
-createRoot(document.getElementById("root")!).render(<App />);
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppProvider>
+        <AppContent />
+        <Toaster />
+      </AppProvider>
+    </BrowserRouter>
+  );
+}
