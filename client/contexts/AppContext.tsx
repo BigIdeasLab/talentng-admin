@@ -39,17 +39,9 @@ type AppAction =
   | { type: 'UPDATE_USER'; user: User };
 
 const initialState: AppState = {
-  isAuthenticated: true, // Demo mode temporarily enabled
-  authToken: 'demo-admin-token-123',
-  currentUser: {
-    id: 'demo-admin-123',
-    email: 'admin@talent.ng',
-    firstName: 'Demo',
-    lastName: 'Admin',
-    role: 'ADMIN',
-    isEmailVerified: true,
-    isPhoneVerified: true,
-  },
+  isAuthenticated: false, // Demo mode disabled for production
+  authToken: null,
+  currentUser: null,
   selectedAction: null,
   isLoading: false,
   lastResponse: null,
