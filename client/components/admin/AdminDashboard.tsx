@@ -2,17 +2,18 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
-import { 
-  Users, 
-  Building2, 
-  Briefcase, 
-  FileText, 
-  TrendingUp, 
+import {
+  Users,
+  Building2,
+  Briefcase,
+  FileText,
+  TrendingUp,
   AlertTriangle,
   CheckCircle,
   Clock,
   BarChart3,
-  Activity
+  Activity,
+  Bell
 } from 'lucide-react';
 
 // Mock data for dashboard stats
