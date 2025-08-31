@@ -244,8 +244,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
       });
 
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Login failed");
+        let raw: any = null;
+        try {
+          raw = await response.clone().json();
+        } catch {
+          try {
+            raw = await response.text();
+          } catch {
+            raw = null;
+          }
+        }
+        const message = typeof raw === "string" ? raw : raw?.message || `Login failed (${response.status})`;
+        throw new Error(message);
       }
 
       const data = await response.json();
