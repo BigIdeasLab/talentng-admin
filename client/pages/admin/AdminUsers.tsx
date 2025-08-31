@@ -260,7 +260,7 @@ export function AdminUsers() {
       description="Manage user accounts, roles, and permissions across the platform"
       searchPlaceholder="Search users by name or email..."
       onSearch={handleSearch}
-      stats={userStats}
+      stats={stats}
     >
       {/* Filters */}
       <Card>
