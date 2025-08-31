@@ -116,8 +116,17 @@ const userStats = [
 ];
 
 export function AdminUsers() {
-  const [users, setUsers] = useState(mockUsers);
-  const [filteredUsers, setFilteredUsers] = useState(mockUsers);
+  const { state } = useApp();
+  const [users, setUsers] = useState<any[]>([]);
+  const [filteredUsers, setFilteredUsers] = useState<any[]>([]);
+  const [stats, setStats] = useState([
+    { label: "Total Users", value: "0", color: "blue" as const },
+    { label: "Active Users", value: "0", color: "green" as const },
+    { label: "Pending Verification", value: "0", color: "yellow" as const },
+    { label: "Suspended", value: "0", color: "red" as const },
+  ]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
