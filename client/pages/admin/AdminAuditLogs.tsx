@@ -7,12 +7,6 @@ import {
   CardTitle,
 } from "../../components/ui/card";
 
-const auditStats = [
-  { label: "Total Logs", value: "145,892", color: "blue" as const },
-  { label: "Today", value: "2,341", color: "green" as const },
-  { label: "Critical Events", value: "23", color: "red" as const },
-  { label: "User Actions", value: "1,789", color: "purple" as const },
-];
 
 export function AdminAuditLogs() {
   return (
