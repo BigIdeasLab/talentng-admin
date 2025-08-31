@@ -134,6 +134,34 @@ export function AdminUsers() {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showViewDialog, setShowViewDialog] = useState(false);
 
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const data = await apiGet<any[]>("/api/v1/users/", state.authToken);
+        const list = Array.isArray(data) ? data : (data as any)?.data ?? [];
+        setUsers(list);
+        setFilteredUsers(list);
+        const total = list.length;
+        const active = list.filter((u: any) => ["ACTIVE", "active", true].includes(((u.status ?? u.isActive) ?? "").toString().toUpperCase())).length;
+        const pending = list.filter((u: any) => (u.status ?? "").toString().toUpperCase() === "PENDING").length;
+        const suspended = list.filter((u: any) => (u.status ?? "").toString().toUpperCase() === "SUSPENDED").length;
+        setStats([
+          { label: "Total Users", value: String(total), color: "blue" as const },
+          { label: "Active Users", value: String(active), color: "green" as const },
+          { label: "Pending Verification", value: String(pending), color: "yellow" as const },
+          { label: "Suspended", value: String(suspended), color: "red" as const },
+        ]);
+      } catch (e: any) {
+        setError(e.message || "Failed to load users");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchUsers();
+  }, [state.authToken]);
+
   // Filter users based on search and filters
   useEffect(() => {
     let filtered = users;
