@@ -7,12 +7,6 @@ import {
   CardTitle,
 } from "../../components/ui/card";
 
-const verificationStats = [
-  { label: "Total Requests", value: "456", color: "blue" as const },
-  { label: "Pending Review", value: "89", color: "yellow" as const },
-  { label: "Approved", value: "312", color: "green" as const },
-  { label: "Rejected", value: "55", color: "red" as const },
-];
 
 export function AdminVerification() {
   return (
