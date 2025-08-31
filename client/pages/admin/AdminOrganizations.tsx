@@ -453,7 +453,7 @@ export function AdminOrganizations() {
                               <div>
                                 <Label>Description</Label>
                                 <div className="text-sm mt-1">
-                                  {selectedOrg.description}
+                                  {selectedOrg.description || "—"}
                                 </div>
                               </div>
                               <div className="flex items-center space-x-4">
