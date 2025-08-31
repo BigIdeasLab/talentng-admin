@@ -14,7 +14,6 @@ export function AdminSavedSearches() {
       title="Saved Searches"
       description="View and analyze user saved search patterns and behavior"
       searchPlaceholder="Search saved searches by user or terms..."
-      stats={searchStats}
     >
       <Card>
         <CardHeader>
