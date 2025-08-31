@@ -156,8 +156,46 @@ const autoInjectUserIds: Record<string, string> = {
   "talent-profiles-create-me": "userId",
 };
 
+function decodeJwt(token: string): any {
+  try {
+    const payload = token.split(".")[1];
+    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const json = decodeURIComponent(
+      atob(base64)
+        .split("")
+        .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+        .join("")
+    );
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+}
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(appReducer, initialState);
+  const expiryTimerRef = useRef<number | null>(null);
+
+  const clearExpiryTimer = () => {
+    if (expiryTimerRef.current) {
+      clearTimeout(expiryTimerRef.current);
+      expiryTimerRef.current = null;
+    }
+  };
+
+  const scheduleLogoutAtExpiry = (token: string) => {
+    const payload = decodeJwt(token);
+    if (!payload || !payload.exp) return;
+    const msUntilExpiry = payload.exp * 1000 - Date.now();
+    if (msUntilExpiry <= 0) {
+      logout();
+      return;
+    }
+    clearExpiryTimer();
+    expiryTimerRef.current = window.setTimeout(() => {
+      logout();
+    }, msUntilExpiry);
+  };
 
   // Load auth state from localStorage on app start
   useEffect(() => {
@@ -167,14 +205,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (savedToken && savedUser) {
       try {
         const user = JSON.parse(savedUser);
-        dispatch({ type: "LOGIN_SUCCESS", token: savedToken, user });
+        const payload = decodeJwt(savedToken);
+        const role = (user?.role || payload?.role || "").toString().toLowerCase();
+        const isExpired = !payload?.exp || payload.exp * 1000 <= Date.now();
+        if (isExpired || role !== "admin") {
+          localStorage.removeItem("talent_auth_token");
+          localStorage.removeItem("talent_current_user");
+        } else {
+          dispatch({ type: "LOGIN_SUCCESS", token: savedToken, user });
+          scheduleLogoutAtExpiry(savedToken);
+        }
       } catch (error) {
-        // Clear invalid data
         console.error("App Load - Error parsing saved user:", error);
         localStorage.removeItem("talent_auth_token");
         localStorage.removeItem("talent_current_user");
       }
     }
+
+    return () => clearExpiryTimer();
   }, []);
 
   const login = async (email: string, password: string) => {
@@ -197,14 +245,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const data = await response.json();
       const { accessToken, user } = data;
 
-      console.log("Login Success - accessToken:", accessToken);
-      console.log("Login Success - user:", user);
+      const role = (user?.role || decodeJwt(accessToken)?.role || "").toString().toLowerCase();
+      if (role !== "admin") {
+        throw new Error("Admin access required");
+      }
 
       // Save to localStorage
       localStorage.setItem("talent_auth_token", accessToken);
       localStorage.setItem("talent_current_user", JSON.stringify(user));
 
       dispatch({ type: "LOGIN_SUCCESS", token: accessToken, user });
+      scheduleLogoutAtExpiry(accessToken);
       dispatch({ type: "SET_LOADING", isLoading: false });
     } catch (error) {
       dispatch({ type: "SET_LOADING", isLoading: false });
@@ -213,6 +264,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
+    clearExpiryTimer();
     localStorage.removeItem("talent_auth_token");
     localStorage.removeItem("talent_current_user");
     dispatch({ type: "LOGOUT" });
