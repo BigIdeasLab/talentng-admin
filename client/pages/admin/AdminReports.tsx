@@ -7,12 +7,6 @@ import {
   CardTitle,
 } from "../../components/ui/card";
 
-const reportStats = [
-  { label: "Total Reports", value: "287", color: "blue" as const },
-  { label: "Pending Review", value: "45", color: "yellow" as const },
-  { label: "Resolved", value: "198", color: "green" as const },
-  { label: "Dismissed", value: "44", color: "gray" as const },
-];
 
 export function AdminReports() {
   return (
