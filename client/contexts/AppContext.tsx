@@ -124,7 +124,7 @@ const AppContext = createContext<{
   executeAction: (actionData: any) => Promise<void>;
 } | null>(null);
 
-const API_BASE_URL = "https://talentng-backend.up.railway.app"; // Real Talent.ng API backend
+import { API_BASE_URL } from "../lib/constants";
 
 // Map action IDs to their Zod schemas
 const actionSchemas: Record<string, z.ZodObject<any, any, any>> = {
