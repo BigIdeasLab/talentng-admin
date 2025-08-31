@@ -7,12 +7,6 @@ import {
   CardTitle,
 } from "../../components/ui/card";
 
-const searchStats = [
-  { label: "Total Saved Searches", value: "8,924", color: "blue" as const },
-  { label: "Active Users", value: "3,456", color: "green" as const },
-  { label: "This Month", value: "1,234", color: "purple" as const },
-  { label: "Popular Terms", value: "567", color: "yellow" as const },
-];
 
 export function AdminSavedSearches() {
   return (
