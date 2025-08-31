@@ -344,13 +344,13 @@ export function AdminOrganizations() {
                         <div className="font-medium">{org.name}</div>
                         <div className="text-sm text-gray-500 flex items-center space-x-1">
                           <MapPin className="w-3 h-3" />
-                          <span>{org.location}</span>
+                          <span>{org.location || "—"}</span>
                         </div>
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline">{org.industry}</Badge>
+                    <Badge variant="outline">{org.industry || "—"}</Badge>
                   </TableCell>
                   <TableCell>
                     <Badge variant={getSizeColor(org.size)}>{org.size}</Badge>
@@ -360,27 +360,27 @@ export function AdminOrganizations() {
                   </TableCell>
                   <TableCell>
                     <div
-                      className={`flex items-center space-x-1 ${getStatusColor(org.status)}`}
+                      className={`flex items-center space-x-1 ${getStatusColor((org.status ?? "").toString().toUpperCase())}`}
                     >
-                      {getStatusIcon(org.status)}
-                      <span className="text-sm font-medium">{org.status}</span>
+                      {getStatusIcon((org.status ?? "").toString().toUpperCase())}
+                      <span className="text-sm font-medium">{(org.status ?? "").toString().toUpperCase()}</span>
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center space-x-1">
                       <Users className="w-4 h-4 text-gray-400" />
-                      <span className="text-sm">{org.memberCount}</span>
+                      <span className="text-sm">{org.memberCount ?? 0}</span>
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center space-x-1">
                       <Briefcase className="w-4 h-4 text-gray-400" />
-                      <span className="text-sm">{org.opportunityCount}</span>
+                      <span className="text-sm">{org.opportunityCount ?? 0}</span>
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="text-sm text-gray-500">
-                      {new Date(org.createdAt).toLocaleDateString()}
+                      {org.createdAt ? new Date(org.createdAt).toLocaleDateString() : "—"}
                     </div>
                   </TableCell>
                   <TableCell>
@@ -418,13 +418,13 @@ export function AdminOrganizations() {
                                 <div>
                                   <Label>Slug</Label>
                                   <div className="text-sm font-medium">
-                                    {selectedOrg.slug}
+                                    {selectedOrg.slug || "—"}
                                   </div>
                                 </div>
                                 <div>
                                   <Label>Industry</Label>
                                   <div className="text-sm font-medium">
-                                    {selectedOrg.industry}
+                                    {selectedOrg.industry || "—"}
                                   </div>
                                 </div>
                                 <div>
@@ -438,7 +438,7 @@ export function AdminOrganizations() {
                                 <div>
                                   <Label>Status</Label>
                                   <div
-                                    className={`text-sm font-medium ${getStatusColor(selectedOrg.status)}`}
+                                    className={`text-sm font-medium ${getStatusColor((selectedOrg.status ?? "").toString().toUpperCase())}`}
                                   >
                                     {(selectedOrg.status ?? "").toString().toUpperCase()}
                                   </div>
@@ -446,7 +446,7 @@ export function AdminOrganizations() {
                                 <div>
                                   <Label>Owner</Label>
                                   <div className="text-sm font-medium">
-                                    {selectedOrg.ownerName}
+                                    {selectedOrg.ownerName || "—"}
                                   </div>
                                 </div>
                               </div>
@@ -460,18 +460,18 @@ export function AdminOrganizations() {
                                 <div className="flex items-center space-x-1">
                                   <Globe className="w-4 h-4 text-gray-400" />
                                   <a
-                                    href={selectedOrg.website}
+                                    href={selectedOrg.website || "#"}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-blue-600 hover:underline text-sm"
                                   >
-                                    {selectedOrg.website}
+                                    {selectedOrg.website || "—"}
                                   </a>
                                 </div>
                                 <div className="flex items-center space-x-1">
                                   <MapPin className="w-4 h-4 text-gray-400" />
                                   <span className="text-sm">
-                                    {selectedOrg.location}
+                                    {selectedOrg.location || "—"}
                                   </span>
                                 </div>
                               </div>
