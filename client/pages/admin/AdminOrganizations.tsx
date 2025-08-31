@@ -107,15 +107,50 @@ const organizationStats = [
 ];
 
 export function AdminOrganizations() {
-  const [organizations, setOrganizations] = useState(mockOrganizations);
-  const [filteredOrganizations, setFilteredOrganizations] =
-    useState(mockOrganizations);
+  const { state } = useApp();
+  const [organizations, setOrganizations] = useState<any[]>([]);
+  const [filteredOrganizations, setFilteredOrganizations] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [sizeFilter, setSizeFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [selectedOrg, setSelectedOrg] = useState<any>(null);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showViewDialog, setShowViewDialog] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [stats, setStats] = useState([
+    { label: "Total Organizations", value: "0", color: "blue" as const },
+    { label: "Verified", value: "0", color: "green" as const },
+    { label: "Pending Verification", value: "0", color: "yellow" as const },
+    { label: "Active Opportunities", value: "0", color: "purple" as const },
+  ]);
+
+  useEffect(() => {
+    const fetchOrgs = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const data = await apiGet<any[]>("/api/v1/organization", state.authToken);
+        const list = Array.isArray(data) ? data : (data as any)?.data ?? [];
+        setOrganizations(list);
+        setFilteredOrganizations(list);
+        const total = list.length;
+        const active = list.filter((o: any) => (o.status ?? "").toString().toLowerCase() === "active").length;
+        const pending = list.filter((o: any) => (o.status ?? "").toString().toLowerCase() === "pending").length;
+        setStats([
+          { label: "Total Organizations", value: String(total), color: "blue" as const },
+          { label: "Verified", value: String(active), color: "green" as const },
+          { label: "Pending Verification", value: String(pending), color: "yellow" as const },
+          { label: "Active Opportunities", value: "0", color: "purple" as const },
+        ]);
+      } catch (e: any) {
+        setError(e.message || "Failed to load organizations");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchOrgs();
+  }, [state.authToken]);
 
   // Filter organizations based on search and filters
   useEffect(() => {
