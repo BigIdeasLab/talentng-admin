@@ -14,7 +14,6 @@ export function AdminBadges() {
       title="Badges & Achievements"
       description="Manage user badges, achievements, and recognition system"
       searchPlaceholder="Search badges by name or description..."
-      stats={badgeStats}
       onCreate={() => {
         /* Open create badge dialog */
       }}
