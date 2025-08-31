@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AppProvider, useApp } from "./contexts/AppContext";
+import { useApp } from "./contexts/AppContext";
 import { LoginForm } from "./components/LoginForm";
 import { ApiTesterLayout } from "./components/ApiTesterLayout";
 import { AdminLayout } from "./components/admin/AdminLayout";
@@ -61,11 +61,9 @@ function AppContent() {
 
 export default function App() {
   return (
-    <AppProvider>
-      <BrowserRouter>
-        <AppContent />
-        <Toaster />
-      </BrowserRouter>
-    </AppProvider>
+    <BrowserRouter>
+      <AppContent />
+      <Toaster />
+    </BrowserRouter>
   );
 }
