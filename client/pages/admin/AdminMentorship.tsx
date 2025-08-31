@@ -7,12 +7,6 @@ import {
   CardTitle,
 } from "../../components/ui/card";
 
-const mentorshipStats = [
-  { label: "Total Sessions", value: "1,567", color: "blue" as const },
-  { label: "Active Mentors", value: "234", color: "green" as const },
-  { label: "Completed Sessions", value: "1,234", color: "purple" as const },
-  { label: "Pending Requests", value: "89", color: "yellow" as const },
-];
 
 export function AdminMentorship() {
   return (
