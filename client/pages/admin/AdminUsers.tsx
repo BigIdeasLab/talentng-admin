@@ -263,6 +263,12 @@ export function AdminUsers() {
       stats={stats}
     >
       {/* Filters */}
+      {error && (
+        <Card className="border-red-200">
+          <CardContent className="p-4 text-red-600">{error}</CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardContent className="p-4">
           <div className="flex items-center space-x-4">
