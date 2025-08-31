@@ -130,7 +130,7 @@ export function AdminOrganizations() {
       try {
         setLoading(true);
         setError(null);
-        const data = await apiGet<any[]>("/api/v1/organization", state.authToken);
+        const data = await apiGet<any[]>("/api/v1/organizations", state.authToken);
         const list = Array.isArray(data) ? data : (data as any)?.data ?? [];
         setOrganizations(list);
         setFilteredOrganizations(list);
