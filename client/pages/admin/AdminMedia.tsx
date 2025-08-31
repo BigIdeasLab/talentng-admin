@@ -14,7 +14,6 @@ export function AdminMedia() {
       title="Media Asset Management"
       description="Manage uploaded media assets and content moderation"
       searchPlaceholder="Search media by filename, uploader, or type..."
-      stats={mediaStats}
     >
       <Card>
         <CardHeader>
