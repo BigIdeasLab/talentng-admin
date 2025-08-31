@@ -440,7 +440,7 @@ export function AdminOrganizations() {
                                   <div
                                     className={`text-sm font-medium ${getStatusColor(selectedOrg.status)}`}
                                   >
-                                    {selectedOrg.status}
+                                    {(selectedOrg.status ?? "").toString().toUpperCase()}
                                   </div>
                                 </div>
                                 <div>
