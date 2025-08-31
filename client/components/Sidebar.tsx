@@ -124,7 +124,7 @@ export function Sidebar() {
 
         <div className="space-y-2">
           {state.currentUser?.role === "ADMIN" && (
-            <Link to="/admin">
+            <Link to="/">
               <Button variant="default" size="sm" className="w-full">
                 <Settings className="w-4 h-4 mr-2" />
                 Admin Panel
@@ -144,7 +144,7 @@ export function Sidebar() {
       </div>
 
       {/* Actions Section */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 flex flex-col min-h-0">
         <div className="p-4 border-b border-gray-200">
           <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wider">
             API Actions
