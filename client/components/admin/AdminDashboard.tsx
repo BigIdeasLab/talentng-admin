@@ -1,4 +1,7 @@
 import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useApp } from "../../contexts/AppContext";
+import { apiGet } from "../../lib/http";
 import {
   Card,
   CardContent,
@@ -14,121 +17,100 @@ import {
   Briefcase,
   FileText,
   TrendingUp,
-  AlertTriangle,
-  CheckCircle,
   Clock,
   BarChart3,
   Activity,
   Bell,
 } from "lucide-react";
 
-// Mock data for dashboard stats
-const dashboardStats = [
-  {
-    title: "Total Users",
-    value: "12,847",
-    change: "+12%",
-    trend: "up",
-    icon: Users,
-    color: "blue",
-  },
-  {
-    title: "Organizations",
-    value: "487",
-    change: "+8%",
-    trend: "up",
-    icon: Building2,
-    color: "green",
-  },
-  {
-    title: "Active Opportunities",
-    value: "1,234",
-    change: "+15%",
-    trend: "up",
-    icon: Briefcase,
-    color: "purple",
-  },
-  {
-    title: "Applications",
-    value: "8,921",
-    change: "+23%",
-    trend: "up",
-    icon: FileText,
-    color: "orange",
-  },
-];
-
-const recentActivity = [
-  {
-    type: "user_registration",
-    message: "New user John Doe registered",
-    time: "2 minutes ago",
-    icon: Users,
-    color: "blue",
-  },
-  {
-    type: "opportunity_posted",
-    message: "TechCorp posted Senior Developer position",
-    time: "15 minutes ago",
-    icon: Briefcase,
-    color: "green",
-  },
-  {
-    type: "application_submitted",
-    message: "Jane Smith applied for Product Manager role",
-    time: "32 minutes ago",
-    icon: FileText,
-    color: "purple",
-  },
-  {
-    type: "organization_verified",
-    message: "StartupXYZ verification approved",
-    time: "1 hour ago",
-    icon: CheckCircle,
-    color: "green",
-  },
-  {
-    type: "report_submitted",
-    message: "New content report submitted",
-    time: "2 hours ago",
-    icon: AlertTriangle,
-    color: "red",
-  },
-];
-
-const pendingTasks = [
-  {
-    title: "Verification Requests",
-    count: 23,
-    urgency: "high",
-    description: "Organization and user verifications pending",
-  },
-  {
-    title: "Content Reports",
-    count: 7,
-    urgency: "medium",
-    description: "Reported content awaiting review",
-  },
-  {
-    title: "Payment Issues",
-    count: 3,
-    urgency: "high",
-    description: "Transaction disputes requiring attention",
-  },
-  {
-    title: "System Alerts",
-    count: 12,
-    urgency: "low",
-    description: "Non-critical system notifications",
-  },
-];
-
 export function AdminDashboard() {
+  const { state } = useApp();
   const [selectedTimeRange, setSelectedTimeRange] = useState("7d");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [stats, setStats] = useState<{
+    totalUsers: number;
+    newUsersLastPeriod: number;
+    totalOrganizations: number;
+    newOrganizationsLastPeriod: number;
+    activeOpportunities: number;
+    newOpportunitiesLastPeriod: number;
+    totalApplications: number;
+    newApplicationsLastPeriod: number;
+  } | null>(null);
+
+  const [tasks, setTasks] = useState<{
+    pendingVerificationRequests: number;
+    pendingContentReports: number;
+    pendingPaymentIssues: number;
+  } | null>(null);
+
+  const [activity, setActivity] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchAll = async () => {
+      if (!state.authToken) return;
+      setLoading(true);
+      setError(null);
+      try {
+        const [statsRes, tasksRes, activityRes] = await Promise.all([
+          apiGet<any>("/api/v1/admin/dashboard/stats", state.authToken),
+          apiGet<any>("/api/v1/admin/tasks/summary", state.authToken),
+          apiGet<any[]>(
+            "/api/v1/audit-logs",
+            state.authToken,
+            { limit: 10, sortBy: "createdAt:desc" },
+          ),
+        ]);
+
+        setStats(statsRes ?? null);
+        setTasks(tasksRes ?? null);
+        setActivity(Array.isArray(activityRes) ? activityRes : (activityRes as any)?.data ?? []);
+      } catch (e: any) {
+        setError(e.message || "Failed to load dashboard data");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchAll();
+  }, [state.authToken]);
+
+  const cards = useMemo(() => {
+    return [
+      {
+        title: "Total Users",
+        value: stats?.totalUsers ?? 0,
+        change: stats ? `+${stats.newUsersLastPeriod}` : "+0",
+        icon: Users,
+        colorClass: "text-blue-600",
+      },
+      {
+        title: "Organizations",
+        value: stats?.totalOrganizations ?? 0,
+        change: stats ? `+${stats.newOrganizationsLastPeriod}` : "+0",
+        icon: Building2,
+        colorClass: "text-green-600",
+      },
+      {
+        title: "Active Opportunities",
+        value: stats?.activeOpportunities ?? 0,
+        change: stats ? `+${stats.newOpportunitiesLastPeriod}` : "+0",
+        icon: Briefcase,
+        colorClass: "text-purple-600",
+      },
+      {
+        title: "Applications",
+        value: stats?.totalApplications ?? 0,
+        change: stats ? `+${stats.newApplicationsLastPeriod}` : "+0",
+        icon: FileText,
+        colorClass: "text-orange-600",
+      },
+    ];
+  }, [stats]);
 
   return (
     <div className="p-6 space-y-6">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
@@ -154,9 +136,14 @@ export function AdminDashboard() {
         </div>
       </div>
 
-      {/* Stats Cards */}
+      {error && (
+        <Card className="border-red-200">
+          <CardContent className="p-4 text-red-600">{error}</CardContent>
+        </Card>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {dashboardStats.map((stat, index) => {
+        {cards.map((stat, index) => {
           const IconComponent = stat.icon;
           return (
             <Card key={index}>
@@ -164,7 +151,7 @@ export function AdminDashboard() {
                 <CardTitle className="text-sm font-medium text-gray-600">
                   {stat.title}
                 </CardTitle>
-                <IconComponent className={`w-4 h-4 text-${stat.color}-600`} />
+                <IconComponent className={`w-4 h-4 ${stat.colorClass}`} />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold text-gray-900">
@@ -173,7 +160,7 @@ export function AdminDashboard() {
                 <div className="flex items-center space-x-1 text-xs text-gray-500">
                   <TrendingUp className="w-3 h-3 text-green-500" />
                   <span className="text-green-600">{stat.change}</span>
-                  <span>from last period</span>
+                  <span>since last period</span>
                 </div>
               </CardContent>
             </Card>
@@ -182,7 +169,6 @@ export function AdminDashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Pending Tasks */}
         <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
@@ -194,7 +180,26 @@ export function AdminDashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {pendingTasks.map((task, index) => (
+            {[
+              {
+                title: "Verification Requests",
+                count: tasks?.pendingVerificationRequests ?? 0,
+                urgency: "high" as const,
+                description: "Organization and user verifications pending",
+              },
+              {
+                title: "Content Reports",
+                count: tasks?.pendingContentReports ?? 0,
+                urgency: "medium" as const,
+                description: "Reported content awaiting review",
+              },
+              {
+                title: "Payment Issues",
+                count: tasks?.pendingPaymentIssues ?? 0,
+                urgency: "high" as const,
+                description: "Transaction disputes requiring attention",
+              },
+            ].map((task, index) => (
               <div
                 key={index}
                 className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
@@ -229,7 +234,6 @@ export function AdminDashboard() {
           </CardContent>
         </Card>
 
-        {/* Recent Activity */}
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
@@ -242,29 +246,24 @@ export function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {recentActivity.map((activity, index) => {
-                const IconComponent = activity.icon;
-                return (
-                  <div
-                    key={index}
-                    className="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg"
-                  >
-                    <div
-                      className={`w-8 h-8 bg-${activity.color}-100 rounded-full flex items-center justify-center`}
-                    >
-                      <IconComponent
-                        className={`w-4 h-4 text-${activity.color}-600`}
-                      />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm text-gray-900">
-                        {activity.message}
-                      </p>
-                      <p className="text-xs text-gray-500">{activity.time}</p>
-                    </div>
+              {activity.map((log: any) => (
+                <div
+                  key={log.id}
+                  className="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg"
+                >
+                  <div className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">
+                    <Activity className="w-4 h-4 text-gray-600" />
                   </div>
-                );
-              })}
+                  <div className="flex-1">
+                    <p className="text-sm text-gray-900">
+                      {log.message || `${log.action || "action"} on ${log.entity || "entity"}`}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {log.createdAt ? new Date(log.createdAt).toLocaleString() : ""}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
             <div className="mt-4 pt-4 border-t border-gray-200">
               <Button variant="outline" className="w-full">
@@ -275,7 +274,6 @@ export function AdminDashboard() {
         </Card>
       </div>
 
-      {/* Quick Actions */}
       <Card>
         <CardHeader>
           <CardTitle>Quick Actions</CardTitle>
