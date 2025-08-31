@@ -56,16 +56,19 @@ export function AdminDashboard() {
         const [statsRes, tasksRes, activityRes] = await Promise.all([
           apiGet<any>("/api/v1/admin/dashboard/stats", state.authToken),
           apiGet<any>("/api/v1/admin/tasks/summary", state.authToken),
-          apiGet<any[]>(
-            "/api/v1/audit-logs",
-            state.authToken,
-            { limit: 10, sortBy: "createdAt:desc" },
-          ),
+          apiGet<any[]>("/api/v1/audit-logs", state.authToken, {
+            limit: 10,
+            sortBy: "createdAt:desc",
+          }),
         ]);
 
         setStats(statsRes ?? null);
         setTasks(tasksRes ?? null);
-        setActivity(Array.isArray(activityRes) ? activityRes : (activityRes as any)?.data ?? []);
+        setActivity(
+          Array.isArray(activityRes)
+            ? activityRes
+            : ((activityRes as any)?.data ?? []),
+        );
       } catch (e: any) {
         setError(e.message || "Failed to load dashboard data");
       } finally {
@@ -255,10 +258,13 @@ export function AdminDashboard() {
                   </div>
                   <div className="flex-1">
                     <p className="text-sm text-gray-900">
-                      {log.message || `${log.action || "action"} on ${log.entity || "entity"}`}
+                      {log.message ||
+                        `${log.action || "action"} on ${log.entity || "entity"}`}
                     </p>
                     <p className="text-xs text-gray-500">
-                      {log.createdAt ? new Date(log.createdAt).toLocaleString() : ""}
+                      {log.createdAt
+                        ? new Date(log.createdAt).toLocaleString()
+                        : ""}
                     </p>
                   </div>
                 </div>

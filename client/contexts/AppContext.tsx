@@ -164,7 +164,7 @@ function decodeJwt(token: string): any {
       atob(base64)
         .split("")
         .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-        .join("")
+        .join(""),
     );
     return JSON.parse(json);
   } catch {
@@ -212,7 +212,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       try {
         const user = JSON.parse(savedUser);
         const payload = decodeJwt(savedToken);
-        const role = (user?.role || payload?.role || "").toString().toLowerCase();
+        const role = (user?.role || payload?.role || "")
+          .toString()
+          .toLowerCase();
         const isExpired = !payload?.exp || payload.exp * 1000 <= Date.now();
         if (isExpired || role !== "admin") {
           localStorage.removeItem("talent_auth_token");
@@ -254,14 +256,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
             raw = null;
           }
         }
-        const message = typeof raw === "string" ? raw : raw?.message || `Login failed (${response.status})`;
+        const message =
+          typeof raw === "string"
+            ? raw
+            : raw?.message || `Login failed (${response.status})`;
         throw new Error(message);
       }
 
       const data = await response.json();
       const { accessToken, user } = data;
 
-      const role = (user?.role || decodeJwt(accessToken)?.role || "").toString().toLowerCase();
+      const role = (user?.role || decodeJwt(accessToken)?.role || "")
+        .toString()
+        .toLowerCase();
       if (role !== "admin") {
         throw new Error("Admin access required");
       }
