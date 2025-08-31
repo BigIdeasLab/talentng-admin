@@ -14,7 +14,6 @@ export function AdminMentorship() {
       title="Mentorship Management"
       description="Manage mentorship sessions, mentors, and mentee relationships"
       searchPlaceholder="Search mentorship sessions by mentor or mentee..."
-      stats={mentorshipStats}
     >
       <Card>
         <CardHeader>
