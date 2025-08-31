@@ -14,7 +14,6 @@ export function AdminAuditLogs() {
       title="Audit Logs"
       description="View system audit logs and user activity tracking"
       searchPlaceholder="Search logs by user, action, or entity..."
-      stats={auditStats}
     >
       <Card>
         <CardHeader>
