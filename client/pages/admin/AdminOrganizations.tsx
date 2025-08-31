@@ -316,6 +316,9 @@ export function AdminOrganizations() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {loading && (
+            <div className="p-2 text-sm text-gray-500">Loading organizations...</div>
+          )}
           <Table>
             <TableHeader>
               <TableRow>
