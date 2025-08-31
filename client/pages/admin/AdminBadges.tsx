@@ -7,12 +7,6 @@ import {
   CardTitle,
 } from "../../components/ui/card";
 
-const badgeStats = [
-  { label: "Total Badges", value: "156", color: "blue" as const },
-  { label: "Awarded This Month", value: "892", color: "green" as const },
-  { label: "Active Badges", value: "134", color: "purple" as const },
-  { label: "Draft Badges", value: "22", color: "yellow" as const },
-];
 
 export function AdminBadges() {
   return (
