@@ -7,20 +7,12 @@ import {
   CardTitle,
 } from "../../components/ui/card";
 
-const learningStats = [
-  { label: "Total Resources", value: "2,341", color: "blue" as const },
-  { label: "Published", value: "1,987", color: "green" as const },
-  { label: "Pending Approval", value: "234", color: "yellow" as const },
-  { label: "Draft", value: "120", color: "gray" as const },
-];
-
 export function AdminLearningResources() {
   return (
     <AdminPageLayout
       title="Learning Resources Management"
       description="Manage learning content, courses, and educational materials"
       searchPlaceholder="Search learning resources by title, category, or author..."
-      stats={learningStats}
     >
       <Card>
         <CardHeader>

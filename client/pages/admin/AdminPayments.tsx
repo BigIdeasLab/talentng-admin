@@ -7,20 +7,12 @@ import {
   CardTitle,
 } from "../../components/ui/card";
 
-const paymentStats = [
-  { label: "Total Transactions", value: "₦45.2M", color: "blue" as const },
-  { label: "This Month", value: "₦8.7M", color: "green" as const },
-  { label: "Pending", value: "₦234K", color: "yellow" as const },
-  { label: "Failed", value: "₦89K", color: "red" as const },
-];
-
 export function AdminPayments() {
   return (
     <AdminPageLayout
       title="Payment & Subscription Management"
       description="Manage payment transactions, subscriptions, and financial data"
       searchPlaceholder="Search transactions by user, amount, or reference..."
-      stats={paymentStats}
     >
       <Card>
         <CardHeader>

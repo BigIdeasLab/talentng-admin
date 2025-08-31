@@ -7,20 +7,12 @@ import {
   CardTitle,
 } from "../../components/ui/card";
 
-const opportunityStats = [
-  { label: "Total Opportunities", value: "1,234", color: "blue" as const },
-  { label: "Active", value: "987", color: "green" as const },
-  { label: "Draft", value: "156", color: "yellow" as const },
-  { label: "Closed", value: "91", color: "red" as const },
-];
-
 export function AdminOpportunities() {
   return (
     <AdminPageLayout
       title="Opportunity Management"
       description="Manage job opportunities, their status, and associated applications"
       searchPlaceholder="Search opportunities by title, company, or location..."
-      stats={opportunityStats}
     >
       <Card>
         <CardHeader>
