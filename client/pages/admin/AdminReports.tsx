@@ -14,7 +14,6 @@ export function AdminReports() {
       title="Reports Management"
       description="Manage reported content and user behavior violations"
       searchPlaceholder="Search reports by content, reporter, or type..."
-      stats={reportStats}
     >
       <Card>
         <CardHeader>
