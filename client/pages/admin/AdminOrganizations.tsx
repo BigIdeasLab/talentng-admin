@@ -261,7 +261,7 @@ export function AdminOrganizations() {
       description="Manage organizations, verify accounts, and oversee organizational activities"
       searchPlaceholder="Search organizations by name, industry, or location..."
       onSearch={handleSearch}
-      stats={organizationStats}
+      stats={stats}
     >
       {/* Filters */}
       <Card>
