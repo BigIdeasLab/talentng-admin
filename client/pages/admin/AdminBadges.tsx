@@ -33,12 +33,14 @@ export function AdminBadges() {
         // Try plural then singular per docs
         try {
           const data = await apiGet<any[]>("/api/v1/badges", state.authToken);
-          const list = Array.isArray(data) ? data : (data as any)?.data ?? [];
+          const list = Array.isArray(data) ? data : ((data as any)?.data ?? []);
           setItems(list);
           setFiltered(list);
         } catch {
           const data2 = await apiGet<any[]>("/api/v1/badge", state.authToken);
-          const list2 = Array.isArray(data2) ? data2 : (data2 as any)?.data ?? [];
+          const list2 = Array.isArray(data2)
+            ? data2
+            : ((data2 as any)?.data ?? []);
           setItems(list2);
           setFiltered(list2);
         }
@@ -63,7 +65,11 @@ export function AdminBadges() {
       onSearch={(q) => {
         const s = q.toLowerCase();
         setFiltered(
-          items.filter((b) => (b.type || "").toLowerCase().includes(s) || (b.user?.email || b.userId || "").toLowerCase().includes(s)),
+          items.filter(
+            (b) =>
+              (b.type || "").toLowerCase().includes(s) ||
+              (b.user?.email || b.userId || "").toLowerCase().includes(s),
+          ),
         );
       }}
     >
@@ -93,8 +99,14 @@ export function AdminBadges() {
                 {filtered.map((b) => (
                   <TableRow key={b.id}>
                     <TableCell>{b.user?.email || b.userId || "—"}</TableCell>
-                    <TableCell><UiBadge variant="outline">{b.type || "—"}</UiBadge></TableCell>
-                    <TableCell>{b.createdAt ? new Date(b.createdAt).toLocaleDateString() : "—"}</TableCell>
+                    <TableCell>
+                      <UiBadge variant="outline">{b.type || "—"}</UiBadge>
+                    </TableCell>
+                    <TableCell>
+                      {b.createdAt
+                        ? new Date(b.createdAt).toLocaleDateString()
+                        : "—"}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

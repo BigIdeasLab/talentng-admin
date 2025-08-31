@@ -30,8 +30,11 @@ export function AdminOpportunities() {
       try {
         setLoading(true);
         setError(null);
-        const data = await apiGet<any[]>("/api/v1/opportunities", state.authToken);
-        const list = Array.isArray(data) ? data : (data as any)?.data ?? [];
+        const data = await apiGet<any[]>(
+          "/api/v1/opportunities",
+          state.authToken,
+        );
+        const list = Array.isArray(data) ? data : ((data as any)?.data ?? []);
         setItems(list);
         setFiltered(list);
       } catch (e: any) {
@@ -51,10 +54,13 @@ export function AdminOpportunities() {
       onSearch={(q) => {
         const s = q.toLowerCase();
         setFiltered(
-          items.filter((o) =>
-            (o.title || "").toLowerCase().includes(s) ||
-            (o.location || "").toLowerCase().includes(s) ||
-            (o.orgName || o.organization?.name || "").toLowerCase().includes(s),
+          items.filter(
+            (o) =>
+              (o.title || "").toLowerCase().includes(s) ||
+              (o.location || "").toLowerCase().includes(s) ||
+              (o.orgName || o.organization?.name || "")
+                .toLowerCase()
+                .includes(s),
           ),
         );
       }}
@@ -88,14 +94,22 @@ export function AdminOpportunities() {
                   <TableRow key={o.id}>
                     <TableCell className="font-medium">{o.title}</TableCell>
                     <TableCell>
-                      <Badge variant="outline">{(o.type || "").toString()}</Badge>
+                      <Badge variant="outline">
+                        {(o.type || "").toString()}
+                      </Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="secondary">{(o.status || "").toString()}</Badge>
+                      <Badge variant="secondary">
+                        {(o.status || "").toString()}
+                      </Badge>
                     </TableCell>
-                    <TableCell>{o.orgName || o.organization?.name || "—"}</TableCell>
                     <TableCell>
-                      {o.createdAt ? new Date(o.createdAt).toLocaleDateString() : "—"}
+                      {o.orgName || o.organization?.name || "—"}
+                    </TableCell>
+                    <TableCell>
+                      {o.createdAt
+                        ? new Date(o.createdAt).toLocaleDateString()
+                        : "—"}
                     </TableCell>
                   </TableRow>
                 ))}

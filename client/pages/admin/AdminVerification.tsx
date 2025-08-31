@@ -32,13 +32,21 @@ export function AdminVerification() {
         setError(null);
         // Try plural then singular per docs
         try {
-          const data = await apiGet<any[]>("/api/v1/verification-requests", state.authToken);
-          const list = Array.isArray(data) ? data : (data as any)?.data ?? [];
+          const data = await apiGet<any[]>(
+            "/api/v1/verification-requests",
+            state.authToken,
+          );
+          const list = Array.isArray(data) ? data : ((data as any)?.data ?? []);
           setItems(list);
           setFiltered(list);
         } catch {
-          const data2 = await apiGet<any[]>("/api/v1/verification-request", state.authToken);
-          const list2 = Array.isArray(data2) ? data2 : (data2 as any)?.data ?? [];
+          const data2 = await apiGet<any[]>(
+            "/api/v1/verification-request",
+            state.authToken,
+          );
+          const list2 = Array.isArray(data2)
+            ? data2
+            : ((data2 as any)?.data ?? []);
           setItems(list2);
           setFiltered(list2);
         }
@@ -59,9 +67,10 @@ export function AdminVerification() {
       onSearch={(q) => {
         const s = q.toLowerCase();
         setFiltered(
-          items.filter((v) =>
-            (v.type || "").toLowerCase().includes(s) ||
-            (v.user?.email || v.userId || "").toLowerCase().includes(s),
+          items.filter(
+            (v) =>
+              (v.type || "").toLowerCase().includes(s) ||
+              (v.user?.email || v.userId || "").toLowerCase().includes(s),
           ),
         );
       }}
@@ -95,10 +104,14 @@ export function AdminVerification() {
                     <TableCell>{v.user?.email || v.userId || "—"}</TableCell>
                     <TableCell>{v.type || "—"}</TableCell>
                     <TableCell>
-                      <Badge variant="secondary">{(v.status || "").toString()}</Badge>
+                      <Badge variant="secondary">
+                        {(v.status || "").toString()}
+                      </Badge>
                     </TableCell>
                     <TableCell>
-                      {v.createdAt ? new Date(v.createdAt).toLocaleDateString() : "—"}
+                      {v.createdAt
+                        ? new Date(v.createdAt).toLocaleDateString()
+                        : "—"}
                     </TableCell>
                   </TableRow>
                 ))}

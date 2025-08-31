@@ -30,8 +30,11 @@ export function AdminApplications() {
       try {
         setLoading(true);
         setError(null);
-        const data = await apiGet<any[]>("/api/v1/applications", state.authToken);
-        const list = Array.isArray(data) ? data : (data as any)?.data ?? [];
+        const data = await apiGet<any[]>(
+          "/api/v1/applications",
+          state.authToken,
+        );
+        const list = Array.isArray(data) ? data : ((data as any)?.data ?? []);
         setItems(list);
         setFiltered(list);
       } catch (e: any) {
@@ -51,9 +54,12 @@ export function AdminApplications() {
       onSearch={(q) => {
         const s = q.toLowerCase();
         setFiltered(
-          items.filter((a) =>
-            (a.user?.email || a.userEmail || "").toLowerCase().includes(s) ||
-            (a.opportunity?.title || a.opportunityTitle || "").toLowerCase().includes(s),
+          items.filter(
+            (a) =>
+              (a.user?.email || a.userEmail || "").toLowerCase().includes(s) ||
+              (a.opportunity?.title || a.opportunityTitle || "")
+                .toLowerCase()
+                .includes(s),
           ),
         );
       }}
@@ -85,12 +91,18 @@ export function AdminApplications() {
                 {filtered.map((a) => (
                   <TableRow key={a.id}>
                     <TableCell>{a.user?.email || a.userEmail || "—"}</TableCell>
-                    <TableCell>{a.opportunity?.title || a.opportunityTitle || "—"}</TableCell>
                     <TableCell>
-                      <Badge variant="secondary">{(a.status || "").toString()}</Badge>
+                      {a.opportunity?.title || a.opportunityTitle || "—"}
                     </TableCell>
                     <TableCell>
-                      {a.createdAt ? new Date(a.createdAt).toLocaleDateString() : "—"}
+                      <Badge variant="secondary">
+                        {(a.status || "").toString()}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {a.createdAt
+                        ? new Date(a.createdAt).toLocaleDateString()
+                        : "—"}
                     </TableCell>
                   </TableRow>
                 ))}

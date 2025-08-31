@@ -30,8 +30,11 @@ export function AdminLearningResources() {
       try {
         setLoading(true);
         setError(null);
-        const data = await apiGet<any[]>("/api/v1/learning-resources", state.authToken);
-        const list = Array.isArray(data) ? data : (data as any)?.data ?? [];
+        const data = await apiGet<any[]>(
+          "/api/v1/learning-resources",
+          state.authToken,
+        );
+        const list = Array.isArray(data) ? data : ((data as any)?.data ?? []);
         setItems(list);
         setFiltered(list);
       } catch (e: any) {
@@ -51,10 +54,11 @@ export function AdminLearningResources() {
       onSearch={(q) => {
         const s = q.toLowerCase();
         setFiltered(
-          items.filter((r) =>
-            (r.title || "").toLowerCase().includes(s) ||
-            (r.category || "").toLowerCase().includes(s) ||
-            (r.provider || "").toLowerCase().includes(s),
+          items.filter(
+            (r) =>
+              (r.title || "").toLowerCase().includes(s) ||
+              (r.category || "").toLowerCase().includes(s) ||
+              (r.provider || "").toLowerCase().includes(s),
           ),
         );
       }}
@@ -89,7 +93,9 @@ export function AdminLearningResources() {
                     <TableCell>{r.category || "—"}</TableCell>
                     <TableCell>{r.provider || "—"}</TableCell>
                     <TableCell>
-                      <Badge variant="secondary">{(r.status || "").toString()}</Badge>
+                      <Badge variant="secondary">
+                        {(r.status || "").toString()}
+                      </Badge>
                     </TableCell>
                   </TableRow>
                 ))}

@@ -21,7 +21,10 @@ function buildQuery(query?: RequestOptions["query"]) {
   return qs ? `?${qs}` : "";
 }
 
-export async function apiRequest<T = any>(path: string, options: RequestOptions = {}): Promise<T> {
+export async function apiRequest<T = any>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
   const { method = "GET", token, body, query, headers = {} } = options;
   const url = `${API_BASE_URL}${path}${buildQuery(query)}`;
 
@@ -42,7 +45,11 @@ export async function apiRequest<T = any>(path: string, options: RequestOptions 
     } catch (e) {
       errText = await res.text();
     }
-    throw new Error(typeof errText === "string" ? errText : errText?.message || `Request failed with ${res.status}`);
+    throw new Error(
+      typeof errText === "string"
+        ? errText
+        : errText?.message || `Request failed with ${res.status}`,
+    );
   }
 
   try {
@@ -53,5 +60,8 @@ export async function apiRequest<T = any>(path: string, options: RequestOptions 
   }
 }
 
-export const apiGet = <T = any>(path: string, token?: string | null, query?: RequestOptions["query"]) =>
-  apiRequest<T>(path, { method: "GET", token: token ?? undefined, query });
+export const apiGet = <T = any>(
+  path: string,
+  token?: string | null,
+  query?: RequestOptions["query"],
+) => apiRequest<T>(path, { method: "GET", token: token ?? undefined, query });

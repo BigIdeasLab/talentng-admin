@@ -30,8 +30,11 @@ export function AdminNotifications() {
       try {
         setLoading(true);
         setError(null);
-        const data = await apiGet<any[]>("/api/v1/notifications", state.authToken);
-        const list = Array.isArray(data) ? data : (data as any)?.data ?? [];
+        const data = await apiGet<any[]>(
+          "/api/v1/notifications",
+          state.authToken,
+        );
+        const list = Array.isArray(data) ? data : ((data as any)?.data ?? []);
         setItems(list);
         setFiltered(list);
       } catch (e: any) {
@@ -55,9 +58,10 @@ export function AdminNotifications() {
       onSearch={(q) => {
         const s = q.toLowerCase();
         setFiltered(
-          items.filter((n) =>
-            (n.type || "").toLowerCase().includes(s) ||
-            (n.user?.email || n.userId || "").toLowerCase().includes(s),
+          items.filter(
+            (n) =>
+              (n.type || "").toLowerCase().includes(s) ||
+              (n.user?.email || n.userId || "").toLowerCase().includes(s),
           ),
         );
       }}
@@ -91,9 +95,17 @@ export function AdminNotifications() {
                     <TableCell>{n.user?.email || n.userId || "—"}</TableCell>
                     <TableCell>{n.type || "—"}</TableCell>
                     <TableCell>
-                      <Badge variant="outline">{(n.deliveryStatus || "").toString()}</Badge>
+                      <Badge variant="outline">
+                        {(n.deliveryStatus || "").toString()}
+                      </Badge>
                     </TableCell>
-                    <TableCell>{n.readAt ? new Date(n.readAt).toLocaleDateString() : (n.isRead ? "Yes" : "No")}</TableCell>
+                    <TableCell>
+                      {n.readAt
+                        ? new Date(n.readAt).toLocaleDateString()
+                        : n.isRead
+                          ? "Yes"
+                          : "No"}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

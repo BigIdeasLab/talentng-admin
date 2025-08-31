@@ -31,7 +31,7 @@ export function AdminReports() {
         setLoading(true);
         setError(null);
         const data = await apiGet<any[]>("/api/v1/reports", state.authToken);
-        const list = Array.isArray(data) ? data : (data as any)?.data ?? [];
+        const list = Array.isArray(data) ? data : ((data as any)?.data ?? []);
         setItems(list);
         setFiltered(list);
       } catch (e: any) {
@@ -51,9 +51,12 @@ export function AdminReports() {
       onSearch={(q) => {
         const s = q.toLowerCase();
         setFiltered(
-          items.filter((r) =>
-            (r.entity || "").toLowerCase().includes(s) ||
-            (r.reporter?.email || r.reporterId || "").toLowerCase().includes(s),
+          items.filter(
+            (r) =>
+              (r.entity || "").toLowerCase().includes(s) ||
+              (r.reporter?.email || r.reporterId || "")
+                .toLowerCase()
+                .includes(s),
           ),
         );
       }}
@@ -88,11 +91,17 @@ export function AdminReports() {
                     <TableCell>{r.entity}</TableCell>
                     <TableCell>{r.entityId}</TableCell>
                     <TableCell>
-                      <Badge variant="secondary">{(r.status || "").toString()}</Badge>
+                      <Badge variant="secondary">
+                        {(r.status || "").toString()}
+                      </Badge>
                     </TableCell>
-                    <TableCell>{r.reporter?.email || r.reporterId || "—"}</TableCell>
                     <TableCell>
-                      {r.createdAt ? new Date(r.createdAt).toLocaleDateString() : "—"}
+                      {r.reporter?.email || r.reporterId || "—"}
+                    </TableCell>
+                    <TableCell>
+                      {r.createdAt
+                        ? new Date(r.createdAt).toLocaleDateString()
+                        : "—"}
                     </TableCell>
                   </TableRow>
                 ))}

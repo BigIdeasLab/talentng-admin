@@ -31,13 +31,21 @@ export function AdminSavedSearches() {
         setError(null);
         // Try plural then singular per docs
         try {
-          const data = await apiGet<any[]>("/api/v1/saved-searches", state.authToken);
-          const list = Array.isArray(data) ? data : (data as any)?.data ?? [];
+          const data = await apiGet<any[]>(
+            "/api/v1/saved-searches",
+            state.authToken,
+          );
+          const list = Array.isArray(data) ? data : ((data as any)?.data ?? []);
           setItems(list);
           setFiltered(list);
         } catch {
-          const data2 = await apiGet<any[]>("/api/v1/saved-search", state.authToken);
-          const list2 = Array.isArray(data2) ? data2 : (data2 as any)?.data ?? [];
+          const data2 = await apiGet<any[]>(
+            "/api/v1/saved-search",
+            state.authToken,
+          );
+          const list2 = Array.isArray(data2)
+            ? data2
+            : ((data2 as any)?.data ?? []);
           setItems(list2);
           setFiltered(list2);
         }
@@ -58,9 +66,10 @@ export function AdminSavedSearches() {
       onSearch={(q) => {
         const s = q.toLowerCase();
         setFiltered(
-          items.filter((x) =>
-            (x.name || "").toLowerCase().includes(s) ||
-            (x.user?.email || x.userId || "").toLowerCase().includes(s),
+          items.filter(
+            (x) =>
+              (x.name || "").toLowerCase().includes(s) ||
+              (x.user?.email || x.userId || "").toLowerCase().includes(s),
           ),
         );
       }}
@@ -95,7 +104,9 @@ export function AdminSavedSearches() {
                     <TableCell>{x.name || "—"}</TableCell>
                     <TableCell>{x.notify ? "Yes" : "No"}</TableCell>
                     <TableCell>
-                      {x.createdAt ? new Date(x.createdAt).toLocaleDateString() : "—"}
+                      {x.createdAt
+                        ? new Date(x.createdAt).toLocaleDateString()
+                        : "—"}
                     </TableCell>
                   </TableRow>
                 ))}

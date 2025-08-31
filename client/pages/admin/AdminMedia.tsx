@@ -30,14 +30,22 @@ export function AdminMedia() {
         setLoading(true);
         setError(null);
         // API may be /media-assets or /media-asset depending on backend; try plural
-        const data = await apiGet<any[]>("/api/v1/media-assets", state.authToken);
-        const list = Array.isArray(data) ? data : (data as any)?.data ?? [];
+        const data = await apiGet<any[]>(
+          "/api/v1/media-assets",
+          state.authToken,
+        );
+        const list = Array.isArray(data) ? data : ((data as any)?.data ?? []);
         setItems(list);
         setFiltered(list);
       } catch (e1: any) {
         try {
-          const data2 = await apiGet<any[]>("/api/v1/media-asset", state.authToken);
-          const list2 = Array.isArray(data2) ? data2 : (data2 as any)?.data ?? [];
+          const data2 = await apiGet<any[]>(
+            "/api/v1/media-asset",
+            state.authToken,
+          );
+          const list2 = Array.isArray(data2)
+            ? data2
+            : ((data2 as any)?.data ?? []);
           setItems(list2);
           setFiltered(list2);
         } catch (e2: any) {
@@ -58,10 +66,11 @@ export function AdminMedia() {
       onSearch={(q) => {
         const s = q.toLowerCase();
         setFiltered(
-          items.filter((m) =>
-            (m.mime || "").toLowerCase().includes(s) ||
-            (m.purpose || "").toLowerCase().includes(s) ||
-            (m.owner?.email || m.ownerUserId || "").toLowerCase().includes(s),
+          items.filter(
+            (m) =>
+              (m.mime || "").toLowerCase().includes(s) ||
+              (m.purpose || "").toLowerCase().includes(s) ||
+              (m.owner?.email || m.ownerUserId || "").toLowerCase().includes(s),
           ),
         );
       }}
@@ -92,10 +101,16 @@ export function AdminMedia() {
               <TableBody>
                 {filtered.map((m) => (
                   <TableRow key={m.id}>
-                    <TableCell>{m.owner?.email || m.ownerUserId || "—"}</TableCell>
+                    <TableCell>
+                      {m.owner?.email || m.ownerUserId || "—"}
+                    </TableCell>
                     <TableCell>{m.purpose || "—"}</TableCell>
                     <TableCell>{m.mime || "—"}</TableCell>
-                    <TableCell>{typeof m.sizeBytes === "number" ? `${m.sizeBytes} bytes` : "—"}</TableCell>
+                    <TableCell>
+                      {typeof m.sizeBytes === "number"
+                        ? `${m.sizeBytes} bytes`
+                        : "—"}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

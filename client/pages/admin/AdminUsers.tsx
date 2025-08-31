@@ -140,18 +140,42 @@ export function AdminUsers() {
         setLoading(true);
         setError(null);
         const data = await apiGet<any[]>("/api/v1/users/", state.authToken);
-        const list = Array.isArray(data) ? data : (data as any)?.data ?? [];
+        const list = Array.isArray(data) ? data : ((data as any)?.data ?? []);
         setUsers(list);
         setFilteredUsers(list);
         const total = list.length;
-        const active = list.filter((u: any) => ["ACTIVE", "active", true].includes(((u.status ?? u.isActive) ?? "").toString().toUpperCase())).length;
-        const pending = list.filter((u: any) => (u.status ?? "").toString().toUpperCase() === "PENDING").length;
-        const suspended = list.filter((u: any) => (u.status ?? "").toString().toUpperCase() === "SUSPENDED").length;
+        const active = list.filter((u: any) =>
+          ["ACTIVE", "active", true].includes(
+            (u.status ?? u.isActive ?? "").toString().toUpperCase(),
+          ),
+        ).length;
+        const pending = list.filter(
+          (u: any) => (u.status ?? "").toString().toUpperCase() === "PENDING",
+        ).length;
+        const suspended = list.filter(
+          (u: any) => (u.status ?? "").toString().toUpperCase() === "SUSPENDED",
+        ).length;
         setStats([
-          { label: "Total Users", value: String(total), color: "blue" as const },
-          { label: "Active Users", value: String(active), color: "green" as const },
-          { label: "Pending Verification", value: String(pending), color: "yellow" as const },
-          { label: "Suspended", value: String(suspended), color: "red" as const },
+          {
+            label: "Total Users",
+            value: String(total),
+            color: "blue" as const,
+          },
+          {
+            label: "Active Users",
+            value: String(active),
+            color: "green" as const,
+          },
+          {
+            label: "Pending Verification",
+            value: String(pending),
+            color: "yellow" as const,
+          },
+          {
+            label: "Suspended",
+            value: String(suspended),
+            color: "red" as const,
+          },
         ]);
       } catch (e: any) {
         setError(e.message || "Failed to load users");
@@ -340,7 +364,8 @@ export function AdminUsers() {
                       </div>
                       <div>
                         <div className="font-medium">
-                          {(user.firstName || (user as any).first_name || "")} {(user.lastName || (user as any).last_name || "")}
+                          {user.firstName || (user as any).first_name || ""}{" "}
+                          {user.lastName || (user as any).last_name || ""}
                         </div>
                         <div className="text-sm text-gray-500">
                           {user.email || (user as any).username}
@@ -349,7 +374,11 @@ export function AdminUsers() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={getRoleColor(user.role || (user as any).roleName || "TALENT")}>
+                    <Badge
+                      variant={getRoleColor(
+                        user.role || (user as any).roleName || "TALENT",
+                      )}
+                    >
                       {user.role || (user as any).roleName || "TALENT"}
                     </Badge>
                   </TableCell>
@@ -400,8 +429,11 @@ export function AdminUsers() {
                   </TableCell>
                   <TableCell>
                     <div className="text-sm text-gray-500">
-                      {(user.lastLoginAt || (user as any).last_login_at)
-                        ? new Date((user.lastLoginAt || (user as any).last_login_at) as string).toLocaleDateString()
+                      {user.lastLoginAt || (user as any).last_login_at
+                        ? new Date(
+                            (user.lastLoginAt ||
+                              (user as any).last_login_at) as string,
+                          ).toLocaleDateString()
                         : "—"}
                     </div>
                   </TableCell>
@@ -425,7 +457,12 @@ export function AdminUsers() {
                             <DialogTitle>User Details</DialogTitle>
                             <DialogDescription>
                               View detailed information about{" "}
-                              {(selectedUser?.firstName || (selectedUser as any)?.first_name || "")} {(selectedUser?.lastName || (selectedUser as any)?.last_name || "")}
+                              {selectedUser?.firstName ||
+                                (selectedUser as any)?.first_name ||
+                                ""}{" "}
+                              {selectedUser?.lastName ||
+                                (selectedUser as any)?.last_name ||
+                                ""}
                             </DialogDescription>
                           </DialogHeader>
                           {selectedUser && (
@@ -434,27 +471,34 @@ export function AdminUsers() {
                                 <div>
                                   <Label>First Name</Label>
                                   <div className="text-sm font-medium">
-                                    {selectedUser.firstName || (selectedUser as any).first_name}
+                                    {selectedUser.firstName ||
+                                      (selectedUser as any).first_name}
                                   </div>
                                 </div>
                                 <div>
                                   <Label>Last Name</Label>
                                   <div className="text-sm font-medium">
-                                    {selectedUser.lastName || (selectedUser as any).last_name}
+                                    {selectedUser.lastName ||
+                                      (selectedUser as any).last_name}
                                   </div>
                                 </div>
                                 <div>
                                   <Label>Email</Label>
                                   <div className="text-sm font-medium">
-                                    {selectedUser.email || (selectedUser as any).username}
+                                    {selectedUser.email ||
+                                      (selectedUser as any).username}
                                   </div>
                                 </div>
                                 <div>
                                   <Label>Role</Label>
                                   <Badge
-                                    variant={getRoleColor(selectedUser.role || (selectedUser as any).roleName)}
+                                    variant={getRoleColor(
+                                      selectedUser.role ||
+                                        (selectedUser as any).roleName,
+                                    )}
                                   >
-                                    {selectedUser.role || (selectedUser as any).roleName}
+                                    {selectedUser.role ||
+                                      (selectedUser as any).roleName}
                                   </Badge>
                                 </div>
                                 <div>

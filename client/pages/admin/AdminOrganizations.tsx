@@ -130,18 +130,37 @@ export function AdminOrganizations() {
       try {
         setLoading(true);
         setError(null);
-        const data = await apiGet<any[]>("/api/v1/organizations", state.authToken);
-        const list = Array.isArray(data) ? data : (data as any)?.data ?? [];
+        const data = await apiGet<any[]>(
+          "/api/v1/organizations",
+          state.authToken,
+        );
+        const list = Array.isArray(data) ? data : ((data as any)?.data ?? []);
         setOrganizations(list);
         setFilteredOrganizations(list);
         const total = list.length;
-        const active = list.filter((o: any) => (o.status ?? "").toString().toLowerCase() === "active").length;
-        const pending = list.filter((o: any) => (o.status ?? "").toString().toLowerCase() === "pending").length;
+        const active = list.filter(
+          (o: any) => (o.status ?? "").toString().toLowerCase() === "active",
+        ).length;
+        const pending = list.filter(
+          (o: any) => (o.status ?? "").toString().toLowerCase() === "pending",
+        ).length;
         setStats([
-          { label: "Total Organizations", value: String(total), color: "blue" as const },
+          {
+            label: "Total Organizations",
+            value: String(total),
+            color: "blue" as const,
+          },
           { label: "Verified", value: String(active), color: "green" as const },
-          { label: "Pending Verification", value: String(pending), color: "yellow" as const },
-          { label: "Active Opportunities", value: "0", color: "purple" as const },
+          {
+            label: "Pending Verification",
+            value: String(pending),
+            color: "yellow" as const,
+          },
+          {
+            label: "Active Opportunities",
+            value: "0",
+            color: "purple" as const,
+          },
         ]);
       } catch (e: any) {
         setError(e.message || "Failed to load organizations");
@@ -317,7 +336,9 @@ export function AdminOrganizations() {
         </CardHeader>
         <CardContent>
           {loading && (
-            <div className="p-2 text-sm text-gray-500">Loading organizations...</div>
+            <div className="p-2 text-sm text-gray-500">
+              Loading organizations...
+            </div>
           )}
           <Table>
             <TableHeader>
@@ -362,8 +383,12 @@ export function AdminOrganizations() {
                     <div
                       className={`flex items-center space-x-1 ${getStatusColor((org.status ?? "").toString().toUpperCase())}`}
                     >
-                      {getStatusIcon((org.status ?? "").toString().toUpperCase())}
-                      <span className="text-sm font-medium">{(org.status ?? "").toString().toUpperCase()}</span>
+                      {getStatusIcon(
+                        (org.status ?? "").toString().toUpperCase(),
+                      )}
+                      <span className="text-sm font-medium">
+                        {(org.status ?? "").toString().toUpperCase()}
+                      </span>
                     </div>
                   </TableCell>
                   <TableCell>
@@ -375,12 +400,16 @@ export function AdminOrganizations() {
                   <TableCell>
                     <div className="flex items-center space-x-1">
                       <Briefcase className="w-4 h-4 text-gray-400" />
-                      <span className="text-sm">{org.opportunityCount ?? 0}</span>
+                      <span className="text-sm">
+                        {org.opportunityCount ?? 0}
+                      </span>
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="text-sm text-gray-500">
-                      {org.createdAt ? new Date(org.createdAt).toLocaleDateString() : "—"}
+                      {org.createdAt
+                        ? new Date(org.createdAt).toLocaleDateString()
+                        : "—"}
                     </div>
                   </TableCell>
                   <TableCell>
@@ -430,7 +459,9 @@ export function AdminOrganizations() {
                                 <div>
                                   <Label>Size</Label>
                                   <Badge
-                                    variant={getSizeColor(selectedOrg.size || "STARTUP")}
+                                    variant={getSizeColor(
+                                      selectedOrg.size || "STARTUP",
+                                    )}
                                   >
                                     {selectedOrg.size || "—"}
                                   </Badge>
@@ -440,7 +471,9 @@ export function AdminOrganizations() {
                                   <div
                                     className={`text-sm font-medium ${getStatusColor((selectedOrg.status ?? "").toString().toUpperCase())}`}
                                   >
-                                    {(selectedOrg.status ?? "").toString().toUpperCase()}
+                                    {(selectedOrg.status ?? "")
+                                      .toString()
+                                      .toUpperCase()}
                                   </div>
                                 </div>
                                 <div>

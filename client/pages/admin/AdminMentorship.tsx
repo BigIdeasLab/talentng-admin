@@ -30,8 +30,11 @@ export function AdminMentorship() {
       try {
         setLoading(true);
         setError(null);
-        const data = await apiGet<any[]>("/api/v1/mentorships", state.authToken);
-        const list = Array.isArray(data) ? data : (data as any)?.data ?? [];
+        const data = await apiGet<any[]>(
+          "/api/v1/mentorships",
+          state.authToken,
+        );
+        const list = Array.isArray(data) ? data : ((data as any)?.data ?? []);
         setItems(list);
         setFiltered(list);
       } catch (e: any) {
@@ -51,10 +54,11 @@ export function AdminMentorship() {
       onSearch={(q) => {
         const s = q.toLowerCase();
         setFiltered(
-          items.filter((m) =>
-            (m.topics?.join(", ") || "").toLowerCase().includes(s) ||
-            (m.mentor?.email || m.mentorId || "").toLowerCase().includes(s) ||
-            (m.mentee?.email || m.menteeId || "").toLowerCase().includes(s),
+          items.filter(
+            (m) =>
+              (m.topics?.join(", ") || "").toLowerCase().includes(s) ||
+              (m.mentor?.email || m.mentorId || "").toLowerCase().includes(s) ||
+              (m.mentee?.email || m.menteeId || "").toLowerCase().includes(s),
           ),
         );
       }}
@@ -85,11 +89,19 @@ export function AdminMentorship() {
               <TableBody>
                 {filtered.map((m) => (
                   <TableRow key={m.id}>
-                    <TableCell>{m.mentor?.email || m.mentorId || "—"}</TableCell>
-                    <TableCell>{m.mentee?.email || m.menteeId || "—"}</TableCell>
-                    <TableCell>{Array.isArray(m.topics) ? m.topics.join(", ") : "—"}</TableCell>
                     <TableCell>
-                      <Badge variant="secondary">{(m.status || "").toString()}</Badge>
+                      {m.mentor?.email || m.mentorId || "—"}
+                    </TableCell>
+                    <TableCell>
+                      {m.mentee?.email || m.menteeId || "—"}
+                    </TableCell>
+                    <TableCell>
+                      {Array.isArray(m.topics) ? m.topics.join(", ") : "—"}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="secondary">
+                        {(m.status || "").toString()}
+                      </Badge>
                     </TableCell>
                   </TableRow>
                 ))}

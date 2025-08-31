@@ -30,8 +30,11 @@ export function AdminPayments() {
       try {
         setLoading(true);
         setError(null);
-        const data = await apiGet<any[]>("/api/v1/payment-transactions", state.authToken);
-        const list = Array.isArray(data) ? data : (data as any)?.data ?? [];
+        const data = await apiGet<any[]>(
+          "/api/v1/payment-transactions",
+          state.authToken,
+        );
+        const list = Array.isArray(data) ? data : ((data as any)?.data ?? []);
         setItems(list);
         setFiltered(list);
       } catch (e: any) {
@@ -51,10 +54,13 @@ export function AdminPayments() {
       onSearch={(q) => {
         const s = q.toLowerCase();
         setFiltered(
-          items.filter((t) =>
-            String(t.amount || "").toLowerCase().includes(s) ||
-            (t.reference || "").toLowerCase().includes(s) ||
-            (t.user?.email || t.userId || "").toLowerCase().includes(s),
+          items.filter(
+            (t) =>
+              String(t.amount || "")
+                .toLowerCase()
+                .includes(s) ||
+              (t.reference || "").toLowerCase().includes(s) ||
+              (t.user?.email || t.userId || "").toLowerCase().includes(s),
           ),
         );
       }}
@@ -91,7 +97,9 @@ export function AdminPayments() {
                     <TableCell>{t.amount}</TableCell>
                     <TableCell>{t.currency}</TableCell>
                     <TableCell>
-                      <Badge variant="secondary">{(t.status || "").toString()}</Badge>
+                      <Badge variant="secondary">
+                        {(t.status || "").toString()}
+                      </Badge>
                     </TableCell>
                     <TableCell>{t.method || "—"}</TableCell>
                     <TableCell>{t.reference || "—"}</TableCell>

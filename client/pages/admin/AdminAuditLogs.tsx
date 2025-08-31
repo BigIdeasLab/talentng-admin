@@ -30,13 +30,21 @@ export function AdminAuditLogs() {
         setLoading(true);
         setError(null);
         try {
-          const data = await apiGet<any[]>("/api/v1/audit-logs", state.authToken);
-          const list = Array.isArray(data) ? data : (data as any)?.data ?? [];
+          const data = await apiGet<any[]>(
+            "/api/v1/audit-logs",
+            state.authToken,
+          );
+          const list = Array.isArray(data) ? data : ((data as any)?.data ?? []);
           setItems(list);
           setFiltered(list);
         } catch {
-          const data2 = await apiGet<any[]>("/api/v1/audit-log", state.authToken);
-          const list2 = Array.isArray(data2) ? data2 : (data2 as any)?.data ?? [];
+          const data2 = await apiGet<any[]>(
+            "/api/v1/audit-log",
+            state.authToken,
+          );
+          const list2 = Array.isArray(data2)
+            ? data2
+            : ((data2 as any)?.data ?? []);
           setItems(list2);
           setFiltered(list2);
         }
@@ -57,10 +65,11 @@ export function AdminAuditLogs() {
       onSearch={(q) => {
         const s = q.toLowerCase();
         setFiltered(
-          items.filter((l) =>
-            (l.action || "").toLowerCase().includes(s) ||
-            (l.entity || "").toLowerCase().includes(s) ||
-            (l.user?.email || l.userId || "").toLowerCase().includes(s),
+          items.filter(
+            (l) =>
+              (l.action || "").toLowerCase().includes(s) ||
+              (l.entity || "").toLowerCase().includes(s) ||
+              (l.user?.email || l.userId || "").toLowerCase().includes(s),
           ),
         );
       }}
@@ -91,7 +100,11 @@ export function AdminAuditLogs() {
               <TableBody>
                 {filtered.map((l) => (
                   <TableRow key={l.id}>
-                    <TableCell>{l.createdAt ? new Date(l.createdAt).toLocaleString() : "—"}</TableCell>
+                    <TableCell>
+                      {l.createdAt
+                        ? new Date(l.createdAt).toLocaleString()
+                        : "—"}
+                    </TableCell>
                     <TableCell>{l.user?.email || l.userId || "—"}</TableCell>
                     <TableCell>{l.action || "—"}</TableCell>
                     <TableCell>{l.entity || "—"}</TableCell>
