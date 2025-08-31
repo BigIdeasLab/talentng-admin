@@ -427,9 +427,9 @@ export function AdminOrganizations() {
                                 <div>
                                   <Label>Size</Label>
                                   <Badge
-                                    variant={getSizeColor(selectedOrg.size)}
+                                    variant={getSizeColor(selectedOrg.size || "STARTUP")}
                                   >
-                                    {selectedOrg.size}
+                                    {selectedOrg.size || "—"}
                                   </Badge>
                                 </div>
                                 <div>
