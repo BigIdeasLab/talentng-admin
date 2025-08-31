@@ -315,6 +315,9 @@ export function AdminUsers() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {loading && (
+            <div className="p-2 text-sm text-gray-500">Loading users...</div>
+          )}
           <Table>
             <TableHeader>
               <TableRow>
@@ -337,16 +340,18 @@ export function AdminUsers() {
                       </div>
                       <div>
                         <div className="font-medium">
-                          {user.firstName} {user.lastName}
+                          {(user.firstName || (user as any).first_name || "")} {(user.lastName || (user as any).last_name || "")}
                         </div>
                         <div className="text-sm text-gray-500">
-                          {user.email}
+                          {user.email || (user as any).username}
                         </div>
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={getRoleColor(user.role)}>{user.role}</Badge>
+                    <Badge variant={getRoleColor(user.role || (user as any).roleName || "TALENT")}>
+                      {user.role || (user as any).roleName || "TALENT"}
+                    </Badge>
                   </TableCell>
                   <TableCell>
                     <div
@@ -358,7 +363,7 @@ export function AdminUsers() {
                   </TableCell>
                   <TableCell>
                     <div className="flex space-x-1">
-                      {user.isEmailVerified ? (
+                      {user.isEmailVerified || (user as any).emailVerified ? (
                         <Badge
                           variant="outline"
                           className="text-green-600 border-green-200"
@@ -372,7 +377,7 @@ export function AdminUsers() {
                           Email
                         </Badge>
                       )}
-                      {user.isPhoneVerified ? (
+                      {user.isPhoneVerified || (user as any).phoneVerified ? (
                         <Badge
                           variant="outline"
                           className="text-green-600 border-green-200"
@@ -395,9 +400,9 @@ export function AdminUsers() {
                   </TableCell>
                   <TableCell>
                     <div className="text-sm text-gray-500">
-                      {user.lastLoginAt
-                        ? new Date(user.lastLoginAt).toLocaleDateString()
-                        : "Never"}
+                      {(user.lastLoginAt || (user as any).last_login_at)
+                        ? new Date((user.lastLoginAt || (user as any).last_login_at) as string).toLocaleDateString()
+                        : "—"}
                     </div>
                   </TableCell>
                   <TableCell>
@@ -420,7 +425,7 @@ export function AdminUsers() {
                             <DialogTitle>User Details</DialogTitle>
                             <DialogDescription>
                               View detailed information about{" "}
-                              {selectedUser?.firstName} {selectedUser?.lastName}
+                              {(selectedUser?.firstName || (selectedUser as any)?.first_name || "")} {(selectedUser?.lastName || (selectedUser as any)?.last_name || "")}
                             </DialogDescription>
                           </DialogHeader>
                           {selectedUser && (
@@ -429,27 +434,27 @@ export function AdminUsers() {
                                 <div>
                                   <Label>First Name</Label>
                                   <div className="text-sm font-medium">
-                                    {selectedUser.firstName}
+                                    {selectedUser.firstName || (selectedUser as any).first_name}
                                   </div>
                                 </div>
                                 <div>
                                   <Label>Last Name</Label>
                                   <div className="text-sm font-medium">
-                                    {selectedUser.lastName}
+                                    {selectedUser.lastName || (selectedUser as any).last_name}
                                   </div>
                                 </div>
                                 <div>
                                   <Label>Email</Label>
                                   <div className="text-sm font-medium">
-                                    {selectedUser.email}
+                                    {selectedUser.email || (selectedUser as any).username}
                                   </div>
                                 </div>
                                 <div>
                                   <Label>Role</Label>
                                   <Badge
-                                    variant={getRoleColor(selectedUser.role)}
+                                    variant={getRoleColor(selectedUser.role || (selectedUser as any).roleName)}
                                   >
-                                    {selectedUser.role}
+                                    {selectedUser.role || (selectedUser as any).roleName}
                                   </Badge>
                                 </div>
                                 <div>
