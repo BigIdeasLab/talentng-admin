@@ -187,13 +187,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const payload = decodeJwt(token);
     if (!payload || !payload.exp) return;
     const msUntilExpiry = payload.exp * 1000 - Date.now();
+    const performLogout = () => {
+      clearExpiryTimer();
+      localStorage.removeItem("talent_auth_token");
+      localStorage.removeItem("talent_current_user");
+      dispatch({ type: "LOGOUT" });
+    };
     if (msUntilExpiry <= 0) {
-      logout();
+      performLogout();
       return;
     }
     clearExpiryTimer();
     expiryTimerRef.current = window.setTimeout(() => {
-      logout();
+      performLogout();
     }, msUntilExpiry);
   };
 
