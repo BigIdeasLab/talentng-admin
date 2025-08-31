@@ -97,9 +97,7 @@ export function LoginForm() {
 
           <div className="mt-6 text-center text-sm text-gray-600">
             <p>This is a testing client for the Talent.ng API</p>
-            <p className="mt-1">
-              Use your Talent.ng credentials to authenticate
-            </p>
+            <p className="mt-1">Use your Talent.ng credentials to authenticate.</p>
           </div>
         </CardContent>
       </Card>
