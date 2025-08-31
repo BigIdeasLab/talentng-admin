@@ -35,105 +35,105 @@ const adminMenuItems = [
     id: "dashboard",
     name: "Dashboard",
     icon: Home,
-    path: "/admin",
+    path: "/",
     description: "Overview and analytics",
   },
   {
     id: "users",
     name: "User Management",
     icon: Users,
-    path: "/admin/users",
+    path: "/users",
     description: "Manage user accounts and profiles",
   },
   {
     id: "organizations",
     name: "Organizations",
     icon: Building2,
-    path: "/admin/organizations",
+    path: "/organizations",
     description: "Manage organizations and members",
   },
   {
     id: "opportunities",
     name: "Opportunities",
     icon: Briefcase,
-    path: "/admin/opportunities",
+    path: "/opportunities",
     description: "Manage job opportunities",
   },
   {
     id: "applications",
     name: "Applications",
     icon: FileText,
-    path: "/admin/applications",
+    path: "/applications",
     description: "Manage job applications",
   },
   {
     id: "learning-resources",
     name: "Learning Resources",
     icon: GraduationCap,
-    path: "/admin/learning-resources",
+    path: "/learning-resources",
     description: "Manage learning content",
   },
   {
     id: "mentorship",
     name: "Mentorship",
     icon: Heart,
-    path: "/admin/mentorship",
+    path: "/mentorship",
     description: "Manage mentorship sessions",
   },
   {
     id: "notifications",
     name: "Notifications",
     icon: Bell,
-    path: "/admin/notifications",
+    path: "/notifications",
     description: "Send and manage notifications",
   },
   {
     id: "payments",
     name: "Payments & Subscriptions",
     icon: CreditCard,
-    path: "/admin/payments",
+    path: "/payments",
     description: "Manage transactions and subscriptions",
   },
   {
     id: "media",
     name: "Media Assets",
     icon: ImageIcon,
-    path: "/admin/media",
+    path: "/media",
     description: "Manage uploaded media",
   },
   {
     id: "audit-logs",
     name: "Audit Logs",
     icon: ClipboardList,
-    path: "/admin/audit-logs",
+    path: "/audit-logs",
     description: "View system audit logs",
   },
   {
     id: "reports",
     name: "Reports",
     icon: Flag,
-    path: "/admin/reports",
+    path: "/reports",
     description: "Manage reported content",
   },
   {
     id: "badges",
     name: "Badges & Achievements",
     icon: Award,
-    path: "/admin/badges",
+    path: "/badges",
     description: "Manage user badges",
   },
   {
     id: "saved-searches",
     name: "Saved Searches",
     icon: BookOpen,
-    path: "/admin/saved-searches",
+    path: "/saved-searches",
     description: "View user saved searches",
   },
   {
     id: "verification",
     name: "Verification Requests",
     icon: Shield,
-    path: "/admin/verification",
+    path: "/verification",
     description: "Review verification requests",
   },
 ];
@@ -143,8 +143,8 @@ export function AdminNavigation() {
   const location = useLocation();
 
   const isActive = (path: string) => {
-    if (path === "/admin") {
-      return location.pathname === "/admin";
+    if (path === "/") {
+      return location.pathname === "/";
     }
     return location.pathname.startsWith(path);
   };
@@ -180,7 +180,7 @@ export function AdminNavigation() {
         </div>
 
         <div className="flex space-x-2">
-          <Link to="/">
+          <Link to="/api-tester">
             <Button variant="outline" size="sm" className="flex-1">
               <ArrowLeft className="w-4 h-4 mr-2" />
               API Tester

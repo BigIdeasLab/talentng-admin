@@ -6,6 +6,24 @@ import {
   useEffect,
 } from "react";
 
+import { z } from "zod";
+import {
+  RegisterUserSchema,
+  LoginUserSchema,
+  VerifyEmailSchema,
+  VerifyPhoneSchema,
+  ForgotPasswordSchema,
+  ResetPasswordSchema,
+  UpdateUserSchema,
+  CreateOrgSchema,
+  UpdateOrgSchema,
+  CreateOpportunitySchema,
+  CreateApplicationSchema,
+  CreateTalentProfileSchema,
+  CreateReportSchema,
+  CreateMentorshipSchema,
+} from "../../shared/schemas";
+
 export interface User {
   id: string;
   email: string;
@@ -108,6 +126,35 @@ const AppContext = createContext<{
 
 const API_BASE_URL = "https://talentng-backend.up.railway.app"; // Real Talent.ng API backend
 
+// Map action IDs to their Zod schemas
+const actionSchemas: Record<string, z.ZodObject<any, any, any>> = {
+  "auth-register": RegisterUserSchema,
+  "auth-login": LoginUserSchema,
+  "auth-verify-email-confirm": VerifyEmailSchema,
+  "auth-verify-phone-confirm": VerifyPhoneSchema,
+  "auth-forgot-password": ForgotPasswordSchema,
+  "auth-reset-password": ResetPasswordSchema,
+  "users-update-me": UpdateUserSchema,
+  "orgs-create": CreateOrgSchema,
+  "orgs-update": UpdateOrgSchema,
+  "opportunities-create": CreateOpportunitySchema,
+  "applications-create": CreateApplicationSchema,
+  "talent-profiles-create-me": CreateTalentProfileSchema,
+  "reports-create": CreateReportSchema,
+  "mentorships-create": CreateMentorshipSchema,
+};
+
+const autoInjectUserIds: Record<string, string> = {
+  "applications-create": "userId",
+  "learning-resources-create": "createdById",
+  "mentorships-create": "mentorId",
+  "opportunities-create": "postedById",
+  "org-invites-create": "inviterId",
+  "orgs-create": "ownerUserId",
+  "reports-create": "reporterId",
+  "talent-profiles-create-me": "userId",
+};
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(appReducer, initialState);
 
@@ -122,6 +169,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         dispatch({ type: "LOGIN_SUCCESS", token: savedToken, user });
       } catch (error) {
         // Clear invalid data
+        console.error("App Load - Error parsing saved user:", error);
         localStorage.removeItem("talent_auth_token");
         localStorage.removeItem("talent_current_user");
       }
@@ -146,13 +194,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
 
       const data = await response.json();
-      const { token, user } = data;
+      const { accessToken, user } = data;
+
+      console.log("Login Success - accessToken:", accessToken);
+      console.log("Login Success - user:", user);
 
       // Save to localStorage
-      localStorage.setItem("talent_auth_token", token);
+      localStorage.setItem("talent_auth_token", accessToken);
       localStorage.setItem("talent_current_user", JSON.stringify(user));
 
-      dispatch({ type: "LOGIN_SUCCESS", token, user });
+      dispatch({ type: "LOGIN_SUCCESS", token: accessToken, user });
+      dispatch({ type: "SET_LOADING", isLoading: false });
     } catch (error) {
       dispatch({ type: "SET_LOADING", isLoading: false });
       throw error;
@@ -168,14 +220,47 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const executeAction = async (actionData: any) => {
     if (!state.selectedAction) return;
 
+    // Check if authentication is required but token is missing
+    if (state.selectedAction.requiresAuth && !state.authToken) {
+      dispatch({
+        type: "SET_RESPONSE",
+        response: {
+          error: "Authentication required for this action. Please log in.",
+        },
+      });
+      dispatch({ type: "SET_LOADING", isLoading: false }); // Also reset loading
+      return; // Stop execution
+    }
+
     dispatch({ type: "SET_LOADING", isLoading: true });
 
     try {
+      // Validate actionData against the schema if one exists for the action
+      const schema = actionSchemas[state.selectedAction.id];
+      let validatedData = actionData;
+      if (schema) {
+        validatedData = schema.parse(actionData); // Zod will throw if validation fails
+      }
+
+      // Auto-inject user ID if required
+      const userIdField = autoInjectUserIds[state.selectedAction.id];
+      if (userIdField && state.currentUser?.id && !validatedData[userIdField]) {
+        validatedData = {
+          ...validatedData,
+          [userIdField]: state.currentUser.id,
+        };
+      }
+
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
       };
 
       if (state.authToken && state.selectedAction.requiresAuth) {
+        console.log("Execute Action - state.authToken:", state.authToken);
+        console.log(
+          "Execute Action - requiresAuth:",
+          state.selectedAction.requiresAuth,
+        );
         headers.Authorization = `Bearer ${state.authToken}`;
       }
 
@@ -183,13 +268,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       let body: string | undefined;
 
       // Replace URL parameters for GET requests with IDs
-      if (state.selectedAction.method === "GET" && actionData.id) {
-        url = url.replace("{id}", actionData.id);
+      if (state.selectedAction.method === "GET" && validatedData.id) {
+        url = url.replace("{id}", validatedData.id);
       }
 
       // For POST/PATCH requests, include body
       if (["POST", "PATCH"].includes(state.selectedAction.method)) {
-        body = JSON.stringify(actionData);
+        body = JSON.stringify(validatedData);
       }
 
       const response = await fetch(url, {
@@ -200,21 +285,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
       const responseData = await response.json();
 
+      const displayHeaders = Object.fromEntries(response.headers.entries());
+      if (headers.Authorization) {
+        displayHeaders["Authorization (Request)"] = headers.Authorization;
+      }
+
       dispatch({
         type: "SET_RESPONSE",
         response: {
           status: response.status,
           statusText: response.statusText,
-          headers: Object.fromEntries(response.headers.entries()),
+          headers: displayHeaders,
           data: responseData,
         },
       });
     } catch (error) {
+      let errorMessage = "Unknown error occurred";
+      if (error instanceof z.ZodError) {
+        errorMessage = `Validation Error: ${error.errors.map((e) => e.message).join(", ")}`;
+      } else if (error instanceof Error) {
+        errorMessage = error.message;
+      }
+
       dispatch({
         type: "SET_RESPONSE",
         response: {
-          error:
-            error instanceof Error ? error.message : "Unknown error occurred",
+          error: errorMessage,
         },
       });
     }

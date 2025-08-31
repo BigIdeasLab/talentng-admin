@@ -1,0 +1,651 @@
+
+# API Endpoints and Request Bodies
+
+This document outlines the API endpoints and the expected request bodies for the Talent Backend application.
+
+---
+
+## Application API
+
+### `POST /api/v1/application`
+
+**Request Body:** `CreateApplicationDto`
+```json
+{
+  "opportunityId": "string (uuid)",
+  "note": "string (optional, min 10, max 500)",
+  "attachments": "string[] (optional, array of JSON strings)"
+}
+```
+
+### `PATCH /api/v1/application/:id`
+
+**Request Body:** `UpdateApplicationDto`
+```json
+{
+  "status": "string (optional, enum: applied, shortlisted, interviewing, offered, rejected, withdrawn)",
+  "note": "string (optional, min 10, max 500)",
+  "attachments": "string[] (optional, array of JSON strings)"
+}
+```
+
+---
+
+## Audit Log API
+
+### `POST /api/v1/audit-log`
+
+**Request Body:** `CreateAuditLogDto`
+```json
+{
+  "userId": "string (optional, uuid)",
+  "action": "string",
+  "entity": "string (enum: users, organizations, opportunities, applications, profiles, reports, subscriptions, payments, invites, members, roles, permissions, settings, other)",
+  "entityId": "string (optional, uuid)",
+  "ip": "string (optional, IP address)",
+  "ua": "string (optional)",
+  "meta": "string (optional, JSON string)"
+}
+```
+
+---
+
+## Auth API
+
+### `POST /api/v1/auth/register`
+
+**Request Body:** `RegisterDto`
+```json
+{
+  "email": "string (email)",
+  "username": "string (min 3, max 50)",
+  "password": "string (min 6)"
+}
+```
+
+### `POST /api/v1/auth/login`
+
+**Request Body:** `LoginDto`
+```json
+{
+  "email": "string (email)",
+  "password": "string (min 6)"
+}
+```
+
+### `POST /api/v1/auth/verify-email/send`
+
+**Request Body:**
+```json
+{
+  "email": "string"
+}
+```
+
+### `POST /api/v1/auth/verify-email/confirm`
+
+**Request Body:** `VerifyEmailDto`
+```json
+{
+  "email": "string (email)",
+  "verificationCode": "string"
+}
+```
+
+### `POST /api/v1/auth/verify-phone/send`
+
+**Request Body:**
+```json
+{
+  "phone": "string"
+}
+```
+
+### `POST /api/v1/auth/verify-phone/confirm`
+
+**Request Body:** `VerifyPhoneDto`
+```json
+{
+  "phone": "string (phone number)",
+  "verificationCode": "string"
+}
+```
+
+### `POST /api/v1/auth/forgot-password`
+
+**Request Body:** `ForgotPasswordDto`
+```json
+{
+  "email": "string (email)"
+}
+```
+
+### `POST /api/v1/auth/reset-password`
+
+**Request Body:** `ResetPasswordDto`
+```json
+{
+  "resetToken": "string",
+  "newPassword": "string (min 8)"
+}
+```
+
+---
+
+## Badge API
+
+### `POST /api/v1/badge`
+
+**Request Body:** `CreateBadgeDto`
+```json
+{
+  "userId": "string (uuid)",
+  "type": "string (min 3, max 100)"
+}
+```
+
+---
+
+## Learning Resource API
+
+### `POST /api/v1/learning-resource`
+
+**Request Body:** `CreateLearningResourceDto`
+```json
+{
+  "title": "string (min 3, max 255)",
+  "category": "string",
+  "provider": "string",
+  "url": "string (url)",
+  "tags": "string[] (optional)",
+  "featured": "boolean (optional)",
+  "status": "string (optional, enum: pending, approved, rejected)"
+}
+```
+
+### `PATCH /api/v1/learning-resource/:id`
+
+**Request Body:** `UpdateLearningResourceDto`
+```json
+{
+  "title": "string (optional, min 3, max 255)",
+  "category": "string (optional)",
+  "provider": "string (optional)",
+  "url": "string (optional, url)",
+  "tags": "string[] (optional)",
+  "featured": "boolean (optional)",
+  "status": "string (optional, enum: pending, approved, rejected)",
+  "reviewedById": "string (optional, uuid)"
+}
+```
+
+---
+
+## Media Asset API
+
+### `POST /api/v1/media-asset`
+
+**Request Body:** `CreateMediaAssetDto`
+```json
+{
+  "url": "string (url)",
+  "mime": "string",
+  "sizeBytes": "number (positive)",
+  "purpose": "string (enum: avatar, cover_photo, portfolio, attachment, other)"
+}
+```
+
+---
+
+## Mentorship API
+
+### `POST /api/v1/mentorship`
+
+**Request Body:** `CreateMentorshipDto`
+```json
+{
+  "mentorId": "string (uuid)",
+  "menteeId": "string (optional, uuid)",
+  "topics": "string[]",
+  "availability": "string (optional)",
+  "verifiedOnly": "boolean (optional)",
+  "status": "string (optional, enum: open, closed, pending, active, completed, cancelled)"
+}
+```
+
+### `PATCH /api/v1/mentorship/:id`
+
+**Request Body:** `UpdateMentorshipDto`
+```json
+{
+  "topics": "string[] (optional)",
+  "availability": "string (optional)",
+  "verifiedOnly": "boolean (optional)",
+  "status": "string (optional, enum: open, closed, pending, active, completed, cancelled)"
+}
+```
+
+---
+
+## Notification Preference API
+
+### `POST /api/v1/notification-preference`
+
+**Request Body:** `CreateNotificationPreferenceDto`
+```json
+{
+  "email": "boolean (optional)",
+  "push": "boolean (optional)",
+  "inapp": "boolean (optional)",
+  "digest": "string (optional, enum: none, daily, weekly, monthly)"
+}
+```
+
+### `PATCH /api/v1/notification-preference`
+
+**Request Body:** `UpdateNotificationPreferenceDto`
+```json
+{
+  "email": "boolean (optional)",
+  "push": "boolean (optional)",
+  "inapp": "boolean (optional)",
+  "digest": "string (optional, enum: none, daily, weekly, monthly)"
+}
+```
+
+---
+
+## Notification API
+
+### `POST /api/v1/notification`
+
+**Request Body:** `CreateNotificationDto`
+```json
+{
+  "userId": "string (uuid)",
+  "type": "string (enum: admin_notice, new_opportunity, application_update, mentorship_request, mentorship_accepted, mentorship_declined, new_follower, new_message, payment_success, payment_failed, subscription_reminder, subscription_cancelled, new_badge, verification_approved, verification_rejected, org_invite, other)",
+  "payload": "string (JSON string)",
+  "channels": "string[] (enum: email, push, inapp, sms)",
+  "deliveryStatus": "string (optional, enum: queued, sent, delivered, failed)",
+  "readAt": "string (optional, date-time)"
+}
+```
+
+### `PATCH /api/v1/notification/:id`
+
+**Request Body:** `UpdateNotificationDto`
+```json
+{
+  "deliveryStatus": "string (optional, enum: queued, sent, delivered, failed)",
+  "readAt": "string (optional, date-time)",
+  "isRead": "boolean (optional)"
+}
+```
+
+---
+
+## Opportunity API
+
+### `POST /api/v1/opportunity`
+
+**Request Body:** `CreateOpportunityDto`
+```json
+{
+  "type": "string (enum: job, internship, mentorship, grant, award, other)",
+  "title": "string (min 3, max 255)",
+  "description": "string",
+  "requirements": "string",
+  "location": "string (optional)",
+  "compensation": "number (optional, min 0)",
+  "tags": "string[] (optional)",
+  "status": "string (optional, enum: active, closed, draft)",
+  "orgId": "string (optional, uuid)"
+}
+```
+
+### `PATCH /api/v1/opportunity/:id`
+
+**Request Body:** `UpdateOpportunityDto`
+```json
+{
+  "type": "string (optional, enum: job, internship, mentorship, grant, award, other)",
+  "title": "string (optional, min 3, max 255)",
+  "description": "string (optional)",
+  "requirements": "string (optional)",
+  "location": "string (optional)",
+  "compensation": "number (optional, min 0)",
+  "tags": "string[] (optional)",
+  "status": "string (optional, enum: active, closed, draft)"
+}
+```
+
+---
+
+## Org Invite API
+
+### `POST /api/v1/org-invite`
+
+**Request Body:** `CreateOrgInviteDto`
+```json
+{
+  "orgId": "string (uuid)",
+  "inviteeEmail": "string (email)",
+  "role": "string (enum: admin, recruiter, viewer)",
+  "expiresAt": "string (date-time)"
+}
+```
+
+### `PATCH /api/v1/org-invite/:id`
+
+**Request Body:** `UpdateOrgInviteDto`
+```json
+{
+  "status": "string (optional, enum: pending, accepted, rejected, expired)"
+}
+```
+
+---
+
+## Org Member API
+
+### `POST /api/v1/org-member`
+
+**Request Body:** `CreateOrgMemberDto`
+```json
+{
+  "userId": "string (uuid)",
+  "orgId": "string (uuid)",
+  "role": "string (enum: admin, recruiter, viewer)"
+}
+```
+
+### `PATCH /api/v1/org-member`
+
+**Request Body:** `UpdateOrgMemberDto`
+```json
+{
+  "role": "string (optional, enum: admin, recruiter, viewer)"
+}
+```
+
+---
+
+## Organization API
+
+### `POST /api/v1/organization`
+
+**Request Body:** `CreateOrganizationDto`
+```json
+{
+  "name": "string (min 3, max 100)",
+  "slug": "string (min 3, max 100, matches /^[a-z0-9-]+$/)",
+  "ownerUserId": "string (uuid)"
+}
+```
+
+### `PATCH /api/v1/organization/:id`
+
+**Request Body:** `UpdateOrganizationDto`
+```json
+{
+  "name": "string (optional, min 3, max 100)",
+  "slug": "string (optional, min 3, max 100, matches /^[a-z0-9-]+$/)",
+  "status": "string (optional, enum: active, inactive, suspended, pending)"
+}
+```
+
+---
+
+## Payment Transaction API
+
+### `POST /api/v1/payment-transaction`
+
+**Request Body:** `CreatePaymentTransactionDto`
+```json
+{
+  "userId": "string (uuid)",
+  "amount": "number (min 0.01)",
+  "currency": "string (enum: USD, NGN, EUR, GBP)",
+  "method": "string (enum: card, bank_transfer, ussd, qr, mobile_money, other)",
+  "reference": "string (min 3, max 255)",
+  "opportunityId": "string (optional, uuid)",
+  "status": "string (optional, enum: pending, completed, failed, refunded)"
+}
+```
+
+### `POST /api/v1/payment-transaction/initiate`
+
+**Request Body:** `InitiatePaymentDto`
+```json
+{
+  "email": "string (email)",
+  "amount": "number",
+  "userId": "string",
+  "description": "string (optional)",
+  "reference": "string (optional)"
+}
+```
+
+### `PATCH /api/v1/payment-transaction/:id`
+
+**Request Body:** `UpdatePaymentTransactionDto`
+```json
+{
+  "status": "string (optional, enum: pending, completed, failed, refunded)"
+}
+```
+
+---
+
+## Report API
+
+### `POST /api/v1/report`
+
+**Request Body:** `CreateReportDto`
+```json
+{
+  "entity": "string (enum: users, organizations, opportunities, applications, profiles, reports, subscriptions, payments, invites, members, roles, permissions, settings, other)",
+  "entityId": "string (uuid)",
+  "reason": "string (min 3, max 500)",
+  "notes": "string (optional)"
+}
+```
+
+### `PATCH /api/v1/report/:id`
+
+**Request Body:** `UpdateReportDto`
+```json
+{
+  "status": "string (optional, enum: pending, resolved, dismissed)",
+  "notes": "string (optional)",
+  "reviewedById": "string (optional, uuid)"
+}
+```
+
+---
+
+## Saved Search API
+
+### `POST /api/v1/saved-search`
+
+**Request Body:** `CreateSavedSearchDto`
+```json
+{
+  "type": "string (enum: opportunity, profile)",
+  "name": "string (min 3, max 255)",
+  "filters": "string (JSON string)",
+  "notify": "boolean (optional)"
+}
+```
+
+### `PATCH /api/v1/saved-search/:id`
+
+**Request Body:** `UpdateSavedSearchDto`
+```json
+{
+  "type": "string (optional, enum: opportunity, profile)",
+  "name": "string (optional, min 3, max 255)",
+  "filters": "string (optional, JSON string)",
+  "notify": "boolean (optional)"
+}
+```
+
+---
+
+## Subscription API
+
+### `POST /api/v1/subscription`
+
+**Request Body:** `CreateSubscriptionDto`
+```json
+{
+  "userId": "string (uuid)",
+  "plan": "string (min 3, max 100)",
+  "provider": "string (min 3, max 100)",
+  "providerSubId": "string (min 3, max 255)",
+  "status": "string (min 3, max 50)",
+  "entityType": "string (optional)",
+  "entityId": "string (optional, uuid)",
+  "startedAt": "string (date-time)",
+  "endsAt": "string (date-time)"
+}
+```
+
+### `PATCH /api/v1/subscription/:id`
+
+**Request Body:** `UpdateSubscriptionDto`
+```json
+{
+  "status": "string (optional, min 3, max 50)",
+  "endsAt": "string (optional, date-time)"
+}
+```
+
+---
+
+## Talent Profile API
+
+### `POST /api/v1/talent-profile`
+
+**Request Body:** `CreateTalentProfileDto`
+```json
+{
+  "headline": "string (optional, min 10, max 100)",
+  "bio": "string (optional, min 50, max 1000)",
+  "skills": "string[] (optional)",
+  "experience": "string (optional)",
+  "availability": "string (optional, enum: full_time, part_time, contract, freelance, internship, unavailable)",
+  "location": "string (optional)",
+  "links": "string (optional, JSON string)",
+  "portfolioItems": "string[] (optional, array of JSON strings)",
+  "resumeUrl": "string (optional, url)",
+  "visibility": "string (optional, enum: public, private)",
+  "isFeatured": "boolean (optional)",
+  "featuredUntil": "string (optional, date-time)"
+}
+```
+
+### `PATCH /api/v1/talent-profile`
+
+**Request Body:** `UpdateTalentProfileDto`
+```json
+{
+  "headline": "string (optional, min 10, max 100)",
+  "bio": "string (optional, min 50, max 1000)",
+  "skills": "string[] (optional)",
+  "availability": "string (optional, enum: full_time, part_time, contract, freelance, internship, unavailable)",
+  "location": "string (optional)",
+  "links": "string (optional, JSON string)",
+  "portfolioItems": "string[] (optional, array of JSON strings)",
+  "resumeUrl": "string (optional, url)",
+  "visibility": "string (optional, enum: public, private)",
+  "isFeatured": "boolean (optional)",
+  "featuredUntil": "string (optional, date-time)"
+}
+```
+
+---
+
+## User Learning API
+
+### `POST /api/v1/user-learning`
+
+**Request Body:** `CreateUserLearningDto`
+```json
+{
+  "resourceId": "string (uuid)",
+  "progress": "number (optional, 0-100)",
+  "bookmarked": "boolean (optional)",
+  "lastViewedAt": "string (optional, date-time)"
+}
+```
+
+### `PATCH /api/v1/user-learning/:id`
+
+**Request Body:** `UpdateUserLearningDto`
+```json
+{
+  "progress": "number (optional, 0-100)",
+  "bookmarked": "boolean (optional)",
+  "lastViewedAt": "string (optional, date-time)"
+}
+```
+
+---
+
+## Users API
+
+### `POST /api/v1/users`
+
+**Request Body:** `CreateUserDto`
+```json
+{
+  "email": "string (email)",
+  "username": "string (min 3, max 30)",
+  "password": "string (min 8, max 128)"
+}
+```
+
+### `PATCH /api/v1/users/me`
+
+**Request Body:** `UpdateMeDto`
+```json
+{
+  "username": "string (optional, min 3, max 30)",
+  "phone": "string (optional, E.164 format)"
+}
+```
+
+### `POST /api/v1/users/:id/feature-profile`
+
+**Request Body:** `FeatureProfileDto`
+```json
+{
+  "days": "number (optional)"
+}
+```
+
+---
+
+## Verification Request API
+
+### `POST /api/v1/verification-request`
+
+**Request Body:** `CreateVerificationRequestDto`
+```json
+{
+  "type": "string (enum: id, address, education, employment, other)",
+  "documents": "string[] (array of JSON strings)"
+}
+```
+
+### `PATCH /api/v1/verification-request/:id`
+
+**Request Body:** `UpdateVerificationRequestDto`
+```json
+{
+  "status": "string (optional, enum: pending, approved, rejected, more_info_required)",
+  "reviewNotes": "string (optional)",
+  "reviewedById": "string (optional, uuid)"
+}
+```

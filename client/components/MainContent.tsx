@@ -36,11 +36,17 @@ export function MainContent() {
   const handleExecute = async () => {
     if (!state.selectedAction) return;
 
+    console.log("Request Body:", formData);
+
     try {
       await executeAction(formData);
     } catch (error) {
       console.error("Execution error:", error);
     }
+  };
+
+  const handleClearForm = () => {
+    setFormData({}); // Clear the form data
   };
 
   const getStatusColor = (status: number) => {
@@ -103,7 +109,7 @@ export function MainContent() {
   }
 
   return (
-    <div className="flex-1 flex flex-col">
+    <div className="flex-1 flex flex-col h-screen overflow-auto">
       {/* Action Header */}
       <div className="bg-white border-b border-gray-200 px-6 py-4">
         <div className="flex items-center justify-between">
@@ -154,9 +160,9 @@ export function MainContent() {
       </div>
 
       {/* Content Area */}
-      <div className="flex-1 flex">
+      <div className="flex-1 flex flex-col lg:flex-row">
         {/* Form Section */}
-        <div className="w-1/2 border-r border-gray-200">
+        <div className="w-full lg:w-1/2 lg:border-r border-gray-200">
           <div className="p-6">
             <Card>
               <CardHeader>
@@ -172,35 +178,47 @@ export function MainContent() {
                 <ActionForm
                   action={state.selectedAction}
                   onChange={handleFormChange}
+                  initialData={formData}
                 />
 
                 <Separator className="my-6" />
 
-                <Button
-                  onClick={handleExecute}
-                  disabled={state.isLoading}
-                  className="w-full"
-                  size="lg"
-                >
-                  {state.isLoading ? (
-                    <>
-                      <Clock className="w-4 h-4 mr-2 animate-spin" />
-                      Executing...
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-4 h-4 mr-2" />
-                      Execute Request
-                    </>
-                  )}
-                </Button>
+                <div className="flex space-x-2">
+                  <Button
+                    onClick={handleExecute}
+                    disabled={state.isLoading}
+                    className="flex-1"
+                    size="lg"
+                  >
+                    {state.isLoading ? (
+                      <>
+                        <Clock className="w-4 h-4 mr-2 animate-spin" />
+                        Executing...
+                      </>
+                    ) : (
+                      <>
+                        <Play className="w-4 h-4 mr-2" />
+                        Execute Request
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    onClick={handleClearForm}
+                    variant="outline"
+                    className="flex-1"
+                    size="lg"
+                    disabled={state.isLoading}
+                  >
+                    Clear Form
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </div>
         </div>
 
         {/* Response Section */}
-        <div className="w-1/2">
+        <div className="w-full lg:w-1/2">
           <div className="p-6">
             <Card className="h-full">
               <CardHeader>

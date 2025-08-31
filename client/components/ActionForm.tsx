@@ -23,398 +23,135 @@ import { Badge } from "./ui/badge";
 import { Alert, AlertDescription } from "./ui/alert";
 import { Separator } from "./ui/separator";
 import { Info, User, Lock, Eye, EyeOff } from "lucide-react";
+import { z } from "zod";
+import {
+  RegisterUserSchema,
+  LoginUserSchema,
+  VerifyEmailSchema,
+  VerifyPhoneSchema,
+  ForgotPasswordSchema,
+  ResetPasswordSchema,
+  UpdateUserSchema,
+  CreateOrgSchema,
+  UpdateOrgSchema,
+  CreateOpportunitySchema,
+  CreateApplicationSchema,
+  CreateTalentProfileSchema,
+  CreateReportSchema,
+  CreateMentorshipSchema,
+} from "../../shared/schemas";
 
 interface ActionFormProps {
   action: APIAction;
   onChange: (data: Record<string, any>) => void;
+  initialData: Record<string, any>;
 }
+
+// A new component to render a form based on a Zod schema
+function DynamicZodForm({ schema, onChange }: { schema: z.ZodObject<any, any, any>, onChange: (data: Record<string, any>) => void; }) {
+  const [formData, setFormData] = useState<Record<string, any>>({});
+  const [showPassword, setShowPassword] = useState<Record<string, boolean>>({});
+
+  const handleFieldChange = (name: string, value: any) => {
+    const newFormData = { ...formData, [name]: value };
+    setFormData(newFormData);
+    onChange(newFormData);
+  };
+
+  const togglePasswordVisibility = (fieldName: string) => {
+    setShowPassword((prev) => ({
+      ...prev,
+      [fieldName]: !prev[fieldName],
+    }));
+  };
+
+  const renderField = (name: string, fieldSchema: z.ZodType<any, any, any>) => {
+    const value = formData[name] || "";
+    const isRequired = !fieldSchema.isOptional();
+    const description = fieldSchema.description;
+
+    // Infer input type from schema
+    let inputType = "text";
+    if (fieldSchema instanceof z.ZodString) {
+      if (name.toLowerCase().includes("password")) {
+        inputType = "password";
+      } else if (fieldSchema.isEmail) {
+        inputType = "email";
+      }
+    } else if (fieldSchema instanceof z.ZodNumber) {
+      inputType = "number";
+    }
+
+    const label = name.charAt(0).toUpperCase() + name.slice(1);
+
+    return (
+      <div key={name} className="space-y-2">
+        <Label htmlFor={name}>
+          {label}
+          {isRequired && <span className="text-red-500 ml-1">*</span>}
+        </Label>
+        {inputType === "password" ? (
+          <div className="relative">
+            <Input
+              type={showPassword[name] ? "text" : "password"}
+              value={value}
+              onChange={(e) => handleFieldChange(name, e.target.value)}
+            />
+            <button
+              type="button"
+              onClick={() => togglePasswordVisibility(name)}
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            >
+              {showPassword[name] ? (
+                <EyeOff className="w-4 h-4" />
+              ) : (
+                <Eye className="w-4 h-4" />
+              )}
+            </button>
+          </div>
+        ) : (
+          <Input
+            type={inputType}
+            value={value}
+            onChange={(e) => handleFieldChange(name, e.target.value)}
+          />
+        )}
+        {description && (
+          <p className="text-sm text-gray-500">{description}</p>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div className="space-y-4">
+      {Object.keys(schema.shape).map((name) =>
+        renderField(name, schema.shape[name])
+      )}
+    </div>
+  );
+}
+
 
 // Field configurations for different actions
 const getFieldConfig = (actionId: string, currentUser: any) => {
   const configs: Record<string, any> = {
-    // Authentication
-    "auth-register": {
-      fields: [
-        { name: "email", type: "email", label: "Email", required: true },
-        {
-          name: "password",
-          type: "password",
-          label: "Password",
-          required: true,
-        },
-        {
-          name: "firstName",
-          type: "text",
-          label: "First Name",
-          required: true,
-        },
-        { name: "lastName", type: "text", label: "Last Name", required: true },
-        { name: "phoneNumber", type: "tel", label: "Phone Number" },
-      ],
-    },
-    "auth-login": {
-      fields: [
-        { name: "email", type: "email", label: "Email", required: true },
-        {
-          name: "password",
-          type: "password",
-          label: "Password",
-          required: true,
-        },
-      ],
-    },
-    "auth-verify-email-confirm": {
-      fields: [
-        {
-          name: "code",
-          type: "text",
-          label: "Verification Code",
-          required: true,
-          description: "Enter the 6-digit code sent to your email",
-        },
-      ],
-    },
-    "auth-verify-phone-confirm": {
-      fields: [
-        {
-          name: "code",
-          type: "text",
-          label: "Verification Code",
-          required: true,
-          description: "Enter the 6-digit code sent to your phone",
-        },
-      ],
-    },
-    "auth-forgot-password": {
-      fields: [
-        { name: "email", type: "email", label: "Email", required: true },
-      ],
-    },
-    "auth-reset-password": {
-      fields: [
-        { name: "token", type: "text", label: "Reset Token", required: true },
-        {
-          name: "newPassword",
-          type: "password",
-          label: "New Password",
-          required: true,
-        },
-      ],
-    },
-
-    // User Management
-    "users-update-me": {
-      fields: [
-        { name: "firstName", type: "text", label: "First Name" },
-        { name: "lastName", type: "text", label: "Last Name" },
-        { name: "phoneNumber", type: "tel", label: "Phone Number" },
-        { name: "bio", type: "textarea", label: "Bio" },
-      ],
-    },
-
-    // Organizations
-    "orgs-create": {
-      fields: [
-        {
-          name: "name",
-          type: "text",
-          label: "Organization Name",
-          required: true,
-        },
-        {
-          name: "slug",
-          type: "text",
-          label: "URL Slug",
-          required: true,
-          description: "Unique identifier for the organization URL",
-        },
-        { name: "description", type: "textarea", label: "Description" },
-        { name: "website", type: "url", label: "Website URL" },
-        { name: "industry", type: "text", label: "Industry" },
-        {
-          name: "size",
-          type: "select",
-          label: "Company Size",
-          options: [
-            { value: "STARTUP", label: "1-10 employees" },
-            { value: "SMALL", label: "11-50 employees" },
-            { value: "MEDIUM", label: "51-200 employees" },
-            { value: "LARGE", label: "201-1000 employees" },
-            { value: "ENTERPRISE", label: "1000+ employees" },
-          ],
-        },
-      ],
-      autoFields: [
-        {
-          name: "ownerUserId",
-          value: currentUser?.id,
-          hidden: true,
-          description: "Auto-filled with your user ID",
-        },
-      ],
-    },
-    "orgs-update": {
-      fields: [
-        {
-          name: "id",
-          type: "text",
-          label: "Organization ID",
-          required: true,
-          description: "ID of the organization to update",
-        },
-        { name: "name", type: "text", label: "Organization Name" },
-        { name: "description", type: "textarea", label: "Description" },
-        { name: "website", type: "url", label: "Website URL" },
-        { name: "industry", type: "text", label: "Industry" },
-      ],
-    },
-
-    // Opportunities
-    "opportunities-create": {
-      fields: [
-        { name: "title", type: "text", label: "Job Title", required: true },
-        {
-          name: "description",
-          type: "textarea",
-          label: "Job Description",
-          required: true,
-        },
-        { name: "requirements", type: "textarea", label: "Requirements" },
-        { name: "location", type: "text", label: "Location" },
-        { name: "salaryMin", type: "number", label: "Minimum Salary" },
-        { name: "salaryMax", type: "number", label: "Maximum Salary" },
-        {
-          name: "currency",
-          type: "select",
-          label: "Currency",
-          options: [
-            { value: "NGN", label: "Nigerian Naira (NGN)" },
-            { value: "USD", label: "US Dollar (USD)" },
-            { value: "EUR", label: "Euro (EUR)" },
-            { value: "GBP", label: "British Pound (GBP)" },
-          ],
-        },
-        {
-          name: "type",
-          type: "select",
-          label: "Job Type",
-          options: [
-            { value: "FULL_TIME", label: "Full Time" },
-            { value: "PART_TIME", label: "Part Time" },
-            { value: "CONTRACT", label: "Contract" },
-            { value: "INTERNSHIP", label: "Internship" },
-          ],
-        },
-        { name: "remote", type: "checkbox", label: "Remote Work Available" },
-        {
-          name: "orgId",
-          type: "text",
-          label: "Organization ID",
-          required: true,
-          description: "ID of the organization posting this job",
-        },
-      ],
-      autoFields: [
-        {
-          name: "postedById",
-          value: currentUser?.id,
-          hidden: true,
-          description: "Auto-filled with your user ID",
-        },
-      ],
-    },
-
-    // Applications
-    "applications-create": {
-      fields: [
-        {
-          name: "opportunityId",
-          type: "text",
-          label: "Opportunity ID",
-          required: true,
-          description: "ID of the job opportunity you're applying for",
-        },
-        { name: "coverLetter", type: "textarea", label: "Cover Letter" },
-        { name: "resumeUrl", type: "url", label: "Resume URL" },
-      ],
-      autoFields: [
-        {
-          name: "applicantId",
-          value: currentUser?.id,
-          hidden: true,
-          description: "Auto-filled with your user ID",
-        },
-      ],
-    },
-
-    // Talent Profiles
-    "talent-profiles-create-me": {
-      fields: [
-        {
-          name: "title",
-          type: "text",
-          label: "Professional Title",
-          required: true,
-        },
-        {
-          name: "bio",
-          type: "textarea",
-          label: "Professional Bio",
-          required: true,
-        },
-        {
-          name: "skills",
-          type: "textarea",
-          label: "Skills",
-          description: "Comma-separated list of skills",
-        },
-        { name: "experience", type: "textarea", label: "Work Experience" },
-        { name: "education", type: "textarea", label: "Education" },
-        { name: "portfolioUrl", type: "url", label: "Portfolio URL" },
-        { name: "githubUrl", type: "url", label: "GitHub URL" },
-        { name: "linkedinUrl", type: "url", label: "LinkedIn URL" },
-        { name: "hourlyRate", type: "number", label: "Hourly Rate" },
-        {
-          name: "currency",
-          type: "select",
-          label: "Currency",
-          options: [
-            { value: "NGN", label: "Nigerian Naira (NGN)" },
-            { value: "USD", label: "US Dollar (USD)" },
-          ],
-        },
-        { name: "available", type: "checkbox", label: "Available for Work" },
-      ],
-    },
-
-    // Reports
-    "reports-create": {
-      fields: [
-        {
-          name: "type",
-          type: "select",
-          label: "Report Type",
-          required: true,
-          options: [
-            { value: "SPAM", label: "Spam" },
-            { value: "HARASSMENT", label: "Harassment" },
-            { value: "INAPPROPRIATE_CONTENT", label: "Inappropriate Content" },
-            { value: "FRAUD", label: "Fraud" },
-            { value: "OTHER", label: "Other" },
-          ],
-        },
-        {
-          name: "reason",
-          type: "textarea",
-          label: "Reason",
-          required: true,
-          description: "Detailed explanation of the report",
-        },
-        {
-          name: "reportedUserId",
-          type: "text",
-          label: "Reported User ID",
-          description: "ID of the user being reported",
-        },
-        {
-          name: "reportedContentId",
-          type: "text",
-          label: "Reported Content ID",
-          description: "ID of the content being reported",
-        },
-      ],
-      autoFields: [
-        {
-          name: "reporterId",
-          value: currentUser?.id,
-          hidden: true,
-          description: "Auto-filled with your user ID",
-        },
-      ],
-    },
-
-    // Mentorship
-    "mentorships-create": {
-      fields: [
-        {
-          name: "title",
-          type: "text",
-          label: "Mentorship Title",
-          required: true,
-        },
-        {
-          name: "description",
-          type: "textarea",
-          label: "Description",
-          required: true,
-        },
-        {
-          name: "expertise",
-          type: "textarea",
-          label: "Areas of Expertise",
-          description: "Comma-separated list of skills/areas you can mentor in",
-        },
-        {
-          name: "duration",
-          type: "number",
-          label: "Duration (hours)",
-          description: "Expected duration of mentorship session",
-        },
-        { name: "price", type: "number", label: "Price per Session" },
-        {
-          name: "currency",
-          type: "select",
-          label: "Currency",
-          options: [
-            { value: "NGN", label: "Nigerian Naira (NGN)" },
-            { value: "USD", label: "US Dollar (USD)" },
-          ],
-        },
-        {
-          name: "type",
-          type: "select",
-          label: "Mentorship Type",
-          options: [
-            { value: "ONE_ON_ONE", label: "One-on-One" },
-            { value: "GROUP", label: "Group Session" },
-            { value: "WORKSHOP", label: "Workshop" },
-          ],
-        },
-      ],
-      autoFields: [
-        {
-          name: "mentorId",
-          value: currentUser?.id,
-          hidden: true,
-          description: "Auto-filled with your user ID",
-        },
-      ],
-    },
+    // All actions are now handled by DynamicZodForm
   };
 
   return configs[actionId] || { fields: [] };
 };
 
-export function ActionForm({ action, onChange }: ActionFormProps) {
+export function ActionForm({ action, onChange, initialData }: ActionFormProps) {
   const { state } = useApp();
-  const [formData, setFormData] = useState<Record<string, any>>({});
+  const [formData, setFormData] = useState<Record<string, any>>(initialData);
   const [showPassword, setShowPassword] = useState<Record<string, boolean>>({});
 
-  const config = getFieldConfig(action.id, state.currentUser);
-
   useEffect(() => {
-    // Initialize form with auto-filled fields
-    const initialData: Record<string, any> = {};
-
-    if (config.autoFields) {
-      config.autoFields.forEach((field: any) => {
-        initialData[field.name] = field.value;
-      });
-    }
-
     setFormData(initialData);
-    onChange(initialData);
-  }, [action.id, state.currentUser]);
+  }, [initialData]);
+
+  const config = getFieldConfig(action.id, state.currentUser);
 
   const handleFieldChange = (name: string, value: any) => {
     const newFormData = { ...formData, [name]: value };
@@ -509,6 +246,62 @@ export function ActionForm({ action, onChange }: ActionFormProps) {
         );
     }
   };
+
+  if (action.id === 'auth-register') {
+    return <DynamicZodForm schema={RegisterUserSchema} onChange={onChange} />;
+  }
+
+  if (action.id === 'auth-login') {
+    return <DynamicZodForm schema={LoginUserSchema} onChange={onChange} />;
+  }
+
+  if (action.id === 'auth-verify-email-confirm') {
+    return <DynamicZodForm schema={VerifyEmailSchema} onChange={onChange} />;
+  }
+
+  if (action.id === 'auth-verify-phone-confirm') {
+    return <DynamicZodForm schema={VerifyPhoneSchema} onChange={onChange} />;
+  }
+
+  if (action.id === 'auth-forgot-password') {
+    return <DynamicZodForm schema={ForgotPasswordSchema} onChange={onChange} />;
+  }
+
+  if (action.id === 'auth-reset-password') {
+    return <DynamicZodForm schema={ResetPasswordSchema} onChange={onChange} />;
+  }
+
+  if (action.id === 'users-update-me') {
+    return <DynamicZodForm schema={UpdateUserSchema} onChange={onChange} />;
+  }
+
+  if (action.id === 'orgs-create') {
+    return <DynamicZodForm schema={CreateOrgSchema} onChange={onChange} />;
+  }
+
+  if (action.id === 'orgs-update') {
+    return <DynamicZodForm schema={UpdateOrgSchema} onChange={onChange} />;
+  }
+
+  if (action.id === 'opportunities-create') {
+    return <DynamicZodForm schema={CreateOpportunitySchema} onChange={onChange} />;
+  }
+
+  if (action.id === 'applications-create') {
+    return <DynamicZodForm schema={CreateApplicationSchema} onChange={onChange} />;
+  }
+
+  if (action.id === 'talent-profiles-create-me') {
+    return <DynamicZodForm schema={CreateTalentProfileSchema} onChange={onChange} />;
+  }
+
+  if (action.id === 'reports-create') {
+    return <DynamicZodForm schema={CreateReportSchema} onChange={onChange} />;
+  }
+
+  if (action.id === 'mentorships-create') {
+    return <DynamicZodForm schema={CreateMentorshipSchema} onChange={onChange} />;
+  }
 
   // For GET requests with IDs, show a simple ID input
   if (action.method === "GET" && action.endpoint.includes("{id}")) {

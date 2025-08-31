@@ -1,0 +1,604 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// --- ENUMS ---
+enum Role {
+  general
+  talent
+  employer
+  mentor
+  admin
+}
+
+enum Status {
+  active
+  suspended
+  banned
+}
+
+enum VerificationLevel {
+  basic
+  kyc
+  org
+}
+
+enum OrgStatus {
+  active
+  suspended
+}
+
+enum OrgRole {
+  owner
+  admin
+  recruiter
+  viewer
+}
+
+enum InviteStatus {
+  pending
+  accepted
+  rejected
+  expired
+}
+
+enum Availability {
+  full_time
+  part_time
+  contract
+  unavailable
+}
+
+enum Visibility {
+  public
+  private
+}
+
+enum OpportunityType {
+  internship
+  volunteer
+  job
+}
+
+enum OpportunityStatus {
+  active
+  closed
+  draft
+}
+
+enum ApplicationStatus {
+  applied
+  shortlisted
+  rejected
+  hired
+}
+
+enum MentorshipStatus {
+  open
+  requested
+  matched
+  completed
+  cancelled
+}
+
+enum LearningResourceStatus {
+  pending
+  approved
+  rejected
+}
+
+enum VerificationType {
+  kyc
+  org
+}
+
+enum VerificationStatus {
+  pending
+  approved
+  rejected
+}
+
+enum NotificationType {
+  application_status
+  new_invite
+  verification_result
+  mentorship_request
+  saved_search_match
+  admin_notice
+  payment_succeeded
+  payment_failed
+  feature_expired
+}
+
+enum NotificationChannel {
+  email
+  push
+  inapp
+}
+
+enum DeliveryStatus {
+  queued
+  sent
+  failed
+  read
+}
+
+enum DigestFrequency {
+  none
+  daily
+  weekly
+}
+
+enum SavedSearchType {
+  opportunity
+  profile
+}
+
+enum ReportEntity {
+  users
+  profiles
+  opportunities
+  mentorship
+  learning_resources
+}
+
+enum ReportStatus {
+  pending
+  reviewed
+  resolved
+  dismissed
+}
+
+enum MediaPurpose {
+  avatar
+  portfolio
+  resume
+  verification
+  listing
+}
+
+enum AuditEntity {
+  users
+  profiles
+  opportunities
+  mentorship
+  learning_resources
+  organizations
+  applications
+  verification_requests
+  notifications
+  payment_transactions
+  subscriptions
+}
+
+enum Currency {
+  NGN
+  USD
+  EUR
+  GBP
+}
+
+enum PaymentStatus {
+  pending
+  completed
+  failed
+  refunded
+}
+
+enum PaymentMethod {
+  card
+  bank_transfer
+  paypal
+  crypto
+  paystack
+}
+
+// --- MODELS ---
+model User {
+  id                String            @id @default(uuid()) @map("id")
+  username          String            @unique @map("username")
+  email             String            @unique @map("email")
+  passwordHash      String?           @map("password_hash")
+  role              Role              @default(general) @map("role")
+  status            Status            @default(active) @map("status")
+  isVerified        Boolean           @default(false) @map("is_verified")
+  verificationLevel VerificationLevel @default(basic) @map("verification_level")
+  phone             String?           @unique @map("phone")
+  emailVerifiedAt   DateTime?         @map("email_verified_at")
+  phoneVerifiedAt   DateTime?         @map("phone_verified_at")
+  lastLoginAt       DateTime?         @map("last_login_at")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+  deletedAt         DateTime?         @map("deleted_at")
+
+  talentProfile         TalentProfile?
+  organizations         OrgMember[]
+  ownedOrgs             Organization[]          @relation("OrganizationOwner")
+  applications          Application[]
+  mentorshipSlots       Mentorship[]            @relation("Mentor")
+  mentorshipRequests    Mentorship[]            @relation("Mentee")
+  learningProgress      UserLearning[]
+  createdResources      LearningResource[]      @relation("LearningResourceCreatedBy")
+  reviewedResources     LearningResource[]      @relation("LearningResourceReviewedBy")
+  verificationRequests  VerificationRequest[]   @relation("VerificationRequestedBy")
+  reviewedVerifications VerificationRequest[]   @relation("VerificationReviewedBy")
+  notifications         Notification[]
+  notificationPrefs     NotificationPreference?
+  badges                Badge[]
+  savedSearches         SavedSearch[]
+  reports               Report[]
+  auditLogs             AuditLog[]
+  paymentTransactions   PaymentTransaction[]
+  subscriptions         Subscription[]
+
+  sentInvites         OrgInvite[]   @relation("UserInvites")
+  postedOpportunities Opportunity[] @relation("UserPostedOpportunities")
+  mediaAssets         MediaAsset[]  @relation("UserMediaAssets")
+
+  @@index([role])
+  @@index([status])
+  @@index([username])
+  @@map("users")
+}
+
+model Organization {
+  id          String    @id @default(uuid()) @map("id")
+  name        String    @map("name")
+  slug        String    @unique @map("slug")
+  ownerUserId String    @map("owner_user_id")
+  owner       User      @relation("OrganizationOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  status      OrgStatus @default(active) @map("status")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  members       OrgMember[]
+  invites       OrgInvite[]
+  opportunities Opportunity[]
+
+  @@index([status])
+  @@map("organizations")
+}
+
+model OrgMember {
+  userId    String       @map("user_id")
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orgId     String       @map("org_id")
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  role      OrgRole      @map("role")
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  @@id([userId, orgId])
+  @@index([orgId, role])
+  @@map("org_members")
+}
+
+model OrgInvite {
+  id           String       @id @default(uuid()) @map("id")
+  orgId        String       @map("org_id")
+  org          Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  inviterId    String       @map("inviter_id")
+  inviter      User         @relation("UserInvites", fields: [inviterId], references: [id], onDelete: Cascade)
+  inviteeEmail String       @map("invitee_email")
+  role         OrgRole      @map("role")
+  token        String       @unique @map("token")
+  status       InviteStatus @map("status")
+  expiresAt    DateTime     @map("expires_at")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  @@index([orgId])
+  @@index([token])
+  @@map("org_invites")
+}
+
+model TalentProfile {
+  id             String        @id @default(uuid()) @map("id")
+  userId         String        @unique @map("user_id")
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  headline       String?       @map("headline")
+  bio            String?       @map("bio")
+  skills         String[]      @map("skills")
+  experience     String?       @map("experience")
+  availability   Availability? @map("availability")
+  location       String?       @map("location")
+  links          Json?         @map("links")
+  portfolioItems Json[]        @map("portfolio_items")
+  resumeUrl      String?       @map("resume_url")
+  visibility     Visibility    @default(public) @map("visibility")
+  isFeatured     Boolean       @default(false) @map("is_featured")
+  featuredUntil  DateTime?     @map("featured_until")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  deletedAt      DateTime?     @map("deleted_at")
+
+  @@index([visibility])
+  @@map("talent_profiles")
+}
+
+model Opportunity {
+  id            String            @id @default(uuid()) @map("id")
+  type          OpportunityType   @map("type")
+  title         String            @map("title")
+  description   String            @map("description")
+  requirements  String            @map("requirements")
+  location      String?           @map("location")
+  compensation  Decimal?          @map("compensation")
+  tags          String[]          @map("tags")
+  status        OpportunityStatus @default(active) @map("status")
+  postedById    String?           @map("posted_by_id")
+  postedBy      User?             @relation("UserPostedOpportunities", fields: [postedById], references: [id], onDelete: SetNull)
+  orgId         String?           @map("org_id")
+  org           Organization?     @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  isFeatured    Boolean           @default(false) @map("is_featured")
+  featuredUntil DateTime?         @map("featured_until")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+  deletedAt     DateTime?         @map("deleted_at")
+
+  applications Application[]
+
+  payments PaymentTransaction[] @relation("OpportunityPayments")
+
+  @@index([status])
+  @@index([type])
+  @@index([orgId])
+  @@index([postedById])
+  @@map("opportunities")
+}
+
+model Application {
+  id            String            @id @default(uuid()) @map("id")
+  userId        String            @map("user_id")
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  opportunityId String            @map("opportunity_id")
+  opportunity   Opportunity       @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  status        ApplicationStatus @default(applied) @map("status")
+  note          String?           @map("note")
+  attachments   Json[]            @map("attachments")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+
+  @@unique([userId, opportunityId])
+  @@index([opportunityId, status])
+  @@map("applications")
+}
+
+model Mentorship {
+  id            String           @id @default(uuid()) @map("id")
+  mentorId      String           @map("mentor_id")
+  mentor        User             @relation("Mentor", fields: [mentorId], references: [id], onDelete: Cascade)
+  menteeId      String?          @map("mentee_id")
+  mentee        User?            @relation("Mentee", fields: [menteeId], references: [id], onDelete: SetNull)
+  topics        String[]         @map("topics")
+  availability  String?          @map("availability")
+  verifiedOnly  Boolean          @default(false) @map("verified_only")
+  status        MentorshipStatus @default(open) @map("status")
+  isFeatured    Boolean          @default(false) @map("is_featured")
+  featuredUntil DateTime?        @map("featured_until")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+  deletedAt     DateTime?        @map("deleted_at")
+
+  @@index([status])
+  @@index([mentorId])
+  @@map("mentorships")
+}
+
+model LearningResource {
+  id       String                 @id @default(uuid()) @map("id")
+  title    String                 @map("title")
+  category String                 @map("category")
+  provider String                 @map("provider")
+  url      String                 @map("url")
+  tags     String[]               @map("tags")
+  featured Boolean                @default(false) @map("featured")
+  status   LearningResourceStatus @default(pending) @map("status")
+
+  createdById String @map("created_by_id")
+  createdBy   User   @relation("LearningResourceCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+
+  reviewedById String? @map("reviewed_by_id")
+  reviewedBy   User?   @relation("LearningResourceReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  reviewedAt DateTime? @map("reviewed_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  deletedAt  DateTime? @map("deleted_at")
+
+  userLearning UserLearning[]
+
+  @@index([status])
+  @@index([featured])
+  @@map("learning_resources")
+}
+
+model UserLearning {
+  userId       String           @map("user_id")
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resourceId   String           @map("resource_id")
+  resource     LearningResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  progress     Int              @default(0) @map("progress")
+  bookmarked   Boolean          @default(false) @map("bookmarked")
+  lastViewedAt DateTime?        @map("last_viewed_at")
+  createdAt    DateTime         @default(now()) @map("created_at")
+  updatedAt    DateTime         @updatedAt @map("updated_at")
+
+  @@id([userId, resourceId])
+  @@map("user_learning")
+}
+
+model VerificationRequest {
+  id     String @id @default(uuid()) @map("id")
+  userId String @map("user_id")
+  user   User   @relation("VerificationRequestedBy", fields: [userId], references: [id], onDelete: Cascade)
+
+  type        VerificationType   @map("type")
+  documents   Json[]             @map("documents")
+  status      VerificationStatus @default(pending) @map("status")
+  reviewNotes String?            @map("review_notes")
+
+  reviewedById String? @map("reviewed_by_id")
+  reviewedBy   User?   @relation("VerificationReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  reviewedAt DateTime? @map("reviewed_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([userId])
+  @@map("verification_requests")
+}
+
+model Notification {
+  id             String                @id @default(uuid()) @map("id")
+  userId         String                @map("user_id")
+  user           User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type           NotificationType      @map("type")
+  payload        Json                  @map("payload")
+  channels       NotificationChannel[] @map("channels")
+  deliveryStatus DeliveryStatus        @default(queued) @map("delivery_status")
+  readAt         DateTime?             @map("read_at")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
+
+  @@index([userId, deliveryStatus])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  userId    String          @id @map("user_id")
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email     Boolean         @default(true) @map("email")
+  push      Boolean         @default(true) @map("push")
+  inapp     Boolean         @default(true) @map("inapp")
+  digest    DigestFrequency @default(daily) @map("digest")
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  @@map("notification_preferences")
+}
+
+model Badge {
+  id       String   @id @default(uuid()) @map("id")
+  userId   String   @map("user_id")
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type     String   @map("type")
+  issuedAt DateTime @default(now()) @map("issued_at")
+
+  @@index([userId, type])
+  @@map("badges")
+}
+
+model SavedSearch {
+  id        String          @id @default(uuid()) @map("id")
+  userId    String          @map("user_id")
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      SavedSearchType @map("type")
+  name      String          @map("name")
+  filters   Json            @map("filters")
+  notify    Boolean         @default(false) @map("notify")
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  @@unique([userId, name])
+  @@map("saved_searches")
+}
+
+model Report {
+  id         String       @id @default(uuid()) @map("id")
+  reporterId String       @map("reporter_id")
+  reporter   User         @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  entity     ReportEntity @map("entity")
+  entityId   String       @map("entity_id")
+  reason     String       @map("reason")
+  notes      String?      @map("notes")
+  status     ReportStatus @default(pending) @map("status")
+  createdAt  DateTime     @default(now()) @map("created_at")
+  updatedAt  DateTime     @updatedAt @map("updated_at")
+
+  @@index([entity, entityId])
+  @@map("reports")
+}
+
+model AuditLog {
+  id        String      @id @default(uuid()) @map("id")
+  userId    String?     @map("user_id")
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String      @map("action")
+  entity    AuditEntity @map("entity")
+  entityId  String?     @map("entity_id")
+  ip        String?     @map("ip")
+  ua        String?     @map("ua")
+  meta      Json?       @map("meta")
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  @@index([entity, entityId])
+  @@map("audit_logs")
+}
+
+model MediaAsset {
+  id          String       @id @default(uuid()) @map("id")
+  ownerUserId String       @map("owner_user_id")
+  owner       User         @relation("UserMediaAssets", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  url         String       @map("url")
+  mime        String       @map("mime")
+  sizeBytes   BigInt       @map("size_bytes")
+  purpose     MediaPurpose @map("purpose")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  @@index([ownerUserId, purpose])
+  @@map("media_assets")
+}
+
+model PaymentTransaction {
+  id        String        @id @default(uuid()) @map("id")
+  userId    String        @map("user_id")
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount    Decimal       @map("amount")
+  currency  Currency      @map("currency")
+  status    PaymentStatus @default(pending) @map("status")
+  method    PaymentMethod @map("method")
+  reference String        @unique @map("reference")
+  description String?     @map("description")   
+
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+
+  opportunityId String?      @map("opportunity_id")
+  opportunity   Opportunity? @relation("OpportunityPayments", fields: [opportunityId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([opportunityId])
+  @@map("payment_transactions")
+}
+
+
+model Subscription {
+  id            String   @id @default(uuid()) @map("id")
+  userId        String   @map("user_id")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan          String   @map("plan")
+  provider      String   @map("provider")
+  providerSubId String   @unique @map("provider_sub_id")
+  status        String   @map("status")
+  entityType    String?  @map("entity_type")
+  entityId      String?  @map("entity_id")
+  startedAt     DateTime @map("started_at")
+  endsAt        DateTime @map("ends_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("subscriptions")
+}

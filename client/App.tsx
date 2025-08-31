@@ -31,11 +31,8 @@ function AppContent() {
 
   return (
     <Routes>
-      {/* API Tester Route */}
-      <Route path="/" element={<ApiTesterLayout />} />
-
-      {/* Admin Routes */}
-      <Route path="/admin" element={<AdminLayout />}>
+      {/* Admin Routes (now default) */}
+      <Route path="/" element={<AdminLayout />}>
         <Route index element={<AdminDashboard />} />
         <Route path="users" element={<AdminUsers />} />
         <Route path="organizations" element={<AdminOrganizations />} />
@@ -52,6 +49,9 @@ function AppContent() {
         <Route path="saved-searches" element={<AdminSavedSearches />} />
         <Route path="verification" element={<AdminVerification />} />
       </Route>
+
+      {/* API Tester Route */}
+      <Route path="/api-tester" element={<ApiTesterLayout />} />
 
       {/* Redirect unknown routes to home */}
       <Route path="*" element={<Navigate to="/" replace />} />
