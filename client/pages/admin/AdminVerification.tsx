@@ -14,7 +14,6 @@ export function AdminVerification() {
       title="Verification Requests"
       description="Review and manage user and organization verification requests"
       searchPlaceholder="Search verification requests by user or organization..."
-      stats={verificationStats}
     >
       <Card>
         <CardHeader>
